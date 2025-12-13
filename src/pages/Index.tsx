@@ -3,7 +3,12 @@ import { PlayerCard } from "@/components/PlayerCard";
 import { EventCard } from "@/components/EventCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { TeamStats } from "@/components/TeamStats";
-import { players, events, calculateOverallRank } from "@/data/mockData";
+import { CreatorCard } from "@/components/CreatorCard";
+import { VideoPreview } from "@/components/VideoPreview";
+import { DiscordBanner } from "@/components/DiscordBanner";
+import { WikiSection } from "@/components/WikiSection";
+import { players, events, creators, latestVideos, calculateOverallRank } from "@/data/mockData";
+import { Users, Calendar, Zap, Trophy } from "lucide-react";
 
 const Index = () => {
   const sortedPlayers = [...players].sort(
@@ -16,45 +21,76 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      {/* Scanline Overlay */}
-      <div className="fixed inset-0 scanline pointer-events-none z-50" />
+      {/* Background Effects */}
+      <div className="fixed inset-0 bg-grid opacity-30 pointer-events-none" />
+      <div className="fixed top-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="fixed bottom-0 right-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="container mx-auto px-4 py-6 relative z-10">
         <Header />
 
+        {/* Discord Banner */}
+        <section className="mb-12">
+          <DiscordBanner />
+        </section>
+
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
           {[
-            { label: "TOTAL PLAYERS", value: players.length, icon: "👥" },
-            { label: "TOTAL EVENTS", value: events.length, icon: "📅" },
-            { label: "LIVE EVENTS", value: liveEvents.length, icon: "🔴" },
-            { label: "UPCOMING", value: upcomingEvents.length, icon: "⏳" },
+            { label: "TOTAL PLAYERS", value: players.length, icon: Users, color: "primary" },
+            { label: "TOTAL EVENTS", value: events.length, icon: Calendar, color: "secondary" },
+            { label: "LIVE EVENTS", value: liveEvents.length, icon: Zap, color: "destructive" },
+            { label: "UPCOMING", value: upcomingEvents.length, icon: Trophy, color: "accent" },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="bg-card pixel-border pixel-shadow p-4 text-center"
-            >
-              <span className="text-3xl">{stat.icon}</span>
-              <p className="font-retro text-lg text-muted-foreground mt-2">
-                {stat.label}
-              </p>
-              <p className="font-pixel text-2xl text-primary retro-glow">
-                {stat.value}
-              </p>
+            <div key={stat.label} className="glass-card-hover p-6 text-center group">
+              <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-${stat.color}/20 flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                <stat.icon className={`w-6 h-6 text-${stat.color}`} />
+              </div>
+              <p className="font-retro text-lg text-muted-foreground">{stat.label}</p>
+              <p className="font-pixel text-2xl text-foreground">{stat.value}</p>
             </div>
           ))}
         </div>
 
+        {/* Creators Section */}
+        <section id="creators" className="mb-12">
+          <h2 className="font-pixel text-sm md:text-base text-foreground mb-6 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
+            OFFICIAL CREATORS
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {creators.map((creator) => (
+              <CreatorCard key={creator.username} {...creator} />
+            ))}
+          </div>
+        </section>
+
+        {/* Latest Videos */}
+        <section className="mb-12">
+          <h2 className="font-pixel text-sm md:text-base text-foreground mb-6 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center text-lg">▶️</span>
+            LATEST VIDEOS
+          </h2>
+          <div className="grid md:grid-cols-3 gap-4">
+            {latestVideos.map((video, index) => (
+              <VideoPreview key={index} {...video} />
+            ))}
+          </div>
+        </section>
+
+        {/* Wiki Section */}
+        <section id="wiki">
+          <WikiSection />
+        </section>
+
         {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-6 mt-12">
           {/* Left Column - Leaderboard */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Leaderboard Section */}
             <section id="players">
               <Leaderboard players={players} />
             </section>
 
-            {/* Player Cards */}
             <div>
               <h2 className="font-pixel text-sm text-foreground mb-4 flex items-center gap-2">
                 <span className="text-2xl">🎮</span> PLAYER PROFILES
@@ -69,26 +105,20 @@ const Index = () => {
 
           {/* Right Column - Teams & Events */}
           <div className="space-y-6">
-            {/* Team Stats */}
             <section id="teams">
               <TeamStats />
             </section>
 
-            {/* Events Section */}
             <section id="events">
-              <div className="bg-card pixel-border pixel-shadow">
-                <div className="bg-accent p-3">
-                  <h2 className="font-pixel text-sm text-accent-foreground text-center">
-                    📅 EVENTS 📅
-                  </h2>
+              <div className="glass-card overflow-hidden">
+                <div className="gradient-accent p-4">
+                  <h2 className="font-pixel text-sm text-foreground text-center">📅 EVENTS</h2>
                 </div>
-
                 <div className="p-4 space-y-4">
-                  {/* Live Events */}
                   {liveEvents.length > 0 && (
                     <div>
                       <h3 className="font-pixel text-xs text-primary mb-3 flex items-center gap-2">
-                        <span className="w-2 h-2 bg-primary animate-pulse" />
+                        <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                         HAPPENING NOW
                       </h3>
                       {liveEvents.map((event) => (
@@ -96,29 +126,19 @@ const Index = () => {
                       ))}
                     </div>
                   )}
-
-                  {/* Upcoming Events */}
                   {upcomingEvents.length > 0 && (
                     <div>
-                      <h3 className="font-pixel text-xs text-neon-blue mb-3">
-                        ⏳ COMING SOON
-                      </h3>
+                      <h3 className="font-pixel text-xs text-neon-blue mb-3">⏳ COMING SOON</h3>
                       {upcomingEvents.map((event) => (
                         <EventCard key={event.id} event={event} />
                       ))}
                     </div>
                   )}
-
-                  {/* Recent Completed */}
                   <div>
-                    <h3 className="font-pixel text-xs text-muted-foreground mb-3">
-                      ✅ RECENTLY COMPLETED
-                    </h3>
-                    <div className="space-y-3">
-                      {completedEvents.slice(0, 2).map((event) => (
-                        <EventCard key={event.id} event={event} />
-                      ))}
-                    </div>
+                    <h3 className="font-pixel text-xs text-muted-foreground mb-3">✅ RECENT</h3>
+                    {completedEvents.slice(0, 2).map((event) => (
+                      <EventCard key={event.id} event={event} />
+                    ))}
                   </div>
                 </div>
               </div>
@@ -127,16 +147,15 @@ const Index = () => {
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 text-center bg-card pixel-border p-4">
-          <p className="font-pixel text-xs text-muted-foreground">
-            UNSTABLE SMP DASHBOARD v1.0
-          </p>
-          <p className="font-retro text-lg text-muted-foreground mt-2">
+        <footer className="mt-12 text-center glass-card p-8">
+          <p className="font-pixel text-sm gradient-text">UNSTABLE SMP DASHBOARD</p>
+          <p className="font-retro text-xl text-muted-foreground mt-2">
             Data sourced from YouTube, Fandom Wikis & Community
           </p>
-          <p className="font-retro text-lg text-primary animate-blink mt-2">
-            █ PRESS START TO CONTINUE █
-          </p>
+          <div className="flex justify-center gap-4 mt-4">
+            <a href="https://discord.gg/unstableevents" target="_blank" rel="noopener noreferrer" className="font-retro text-primary hover:underline">Discord</a>
+            <a href="https://unstable-universe-mc.fandom.com" target="_blank" rel="noopener noreferrer" className="font-retro text-secondary hover:underline">Wiki</a>
+          </div>
         </footer>
       </div>
     </div>

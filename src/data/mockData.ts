@@ -1,5 +1,11 @@
 // Mock data for Unstable SMP Dashboard
 
+export interface PlayerSocials {
+  youtube?: string;
+  twitter?: string;
+  instagram?: string;
+}
+
 export interface Player {
   id: string;
   displayName: string;
@@ -7,6 +13,8 @@ export interface Player {
   role: "Leader" | "PvP" | "Builder" | "Lore" | "Support";
   team: string;
   avatar: string;
+  profileImage?: string;
+  socials?: PlayerSocials;
   pvpScore: number;
   eventScore: number;
   lorePoints: number;
@@ -40,6 +48,12 @@ export const players: Player[] = [
     role: "Leader",
     team: "Crimson Alliance",
     avatar: "🗡️",
+    profileImage: "https://yt3.googleusercontent.com/ytc/APkrFKbkxWxbP_0hvNu_XU_NafKMxF-4gDq8sP2F1_Bw=s176-c-k-c0x00ffffff-no-rj",
+    socials: {
+      youtube: "https://www.youtube.com/@Spokeishere",
+      twitter: "https://twitter.com/spokeishere",
+      instagram: "https://www.instagram.com/spokehere/",
+    },
     pvpScore: 2450,
     eventScore: 890,
     lorePoints: 340,
@@ -59,6 +73,10 @@ export const players: Player[] = [
     role: "PvP",
     team: "Shadow Council",
     avatar: "🦜",
+    profileImage: "https://yt3.googleusercontent.com/8sTxWMNLt7LnqqF_-RYI6d7i9jq2vvH-nG-B9yYKOvkJZmwz8Ol7ZU5f9C_pnF1GUn1nwG_ITA=s176-c-k-c0x00ffffff-no-rj",
+    socials: {
+      youtube: "https://www.youtube.com/@ParrotX2",
+    },
     pvpScore: 2180,
     eventScore: 720,
     lorePoints: 180,
@@ -78,6 +96,10 @@ export const players: Player[] = [
     role: "Lore",
     team: "Crimson Alliance",
     avatar: "📜",
+    profileImage: "https://yt3.googleusercontent.com/Cn_ik9T5rrpQYCE2eKwBjVB-wLaL7CQeF9Zq7F9v6yzVxF_GnP8lT2gOY_JxKjM9b6UxeKxq=s176-c-k-c0x00ffffff-no-rj",
+    socials: {
+      youtube: "https://www.youtube.com/@wemmbumc",
+    },
     pvpScore: 1520,
     eventScore: 980,
     lorePoints: 520,
@@ -97,6 +119,12 @@ export const players: Player[] = [
     role: "PvP",
     team: "Phoenix Order",
     avatar: "🔥",
+    profileImage: "https://yt3.googleusercontent.com/ytc/APkrFKaT4b1y6tT5c9P6GIlj2tpGj4Y6y-q4H9vMTL8U=s176-c-k-c0x00ffffff-no-rj",
+    socials: {
+      youtube: "https://www.youtube.com/@FlameFragsMC",
+      twitter: "https://x.com/flamefrags",
+      instagram: "https://www.instagram.com/flamefrags/",
+    },
     pvpScore: 1980,
     eventScore: 650,
     lorePoints: 120,
@@ -211,6 +239,75 @@ export const teams = [
   { name: "Crimson Alliance", color: "#DC2626", members: 12, score: 4500 },
   { name: "Shadow Council", color: "#7C3AED", members: 10, score: 3800 },
   { name: "Phoenix Order", color: "#F97316", members: 8, score: 2900 },
+];
+
+export const creators = [
+  {
+    name: "SpokeIsHere",
+    username: "Spokeishere",
+    avatar: "https://yt3.googleusercontent.com/ytc/APkrFKbkxWxbP_0hvNu_XU_NafKMxF-4gDq8sP2F1_Bw=s176-c-k-c0x00ffffff-no-rj",
+    youtube: "https://www.youtube.com/@Spokeishere",
+    twitter: "https://twitter.com/spokeishere",
+    instagram: "https://www.instagram.com/spokehere/",
+    subscribers: "1.2M+",
+    role: "SMP Founder",
+  },
+  {
+    name: "ParrotX2",
+    username: "ParrotX2",
+    avatar: "https://yt3.googleusercontent.com/8sTxWMNLt7LnqqF_-RYI6d7i9jq2vvH-nG-B9yYKOvkJZmwz8Ol7ZU5f9C_pnF1GUn1nwG_ITA=s176-c-k-c0x00ffffff-no-rj",
+    youtube: "https://www.youtube.com/@ParrotX2",
+    subscribers: "800K+",
+    role: "Content Creator",
+  },
+  {
+    name: "WemmbuMC",
+    username: "wemmbumc",
+    avatar: "https://yt3.googleusercontent.com/Cn_ik9T5rrpQYCE2eKwBjVB-wLaL7CQeF9Zq7F9v6yzVxF_GnP8lT2gOY_JxKjM9b6UxeKxq=s176-c-k-c0x00ffffff-no-rj",
+    youtube: "https://www.youtube.com/@wemmbumc",
+    subscribers: "500K+",
+    role: "Lore Master",
+  },
+  {
+    name: "FlameFrags",
+    username: "FlameFragsMC",
+    avatar: "https://yt3.googleusercontent.com/ytc/APkrFKaT4b1y6tT5c9P6GIlj2tpGj4Y6y-q4H9vMTL8U=s176-c-k-c0x00ffffff-no-rj",
+    youtube: "https://www.youtube.com/@FlameFragsMC",
+    twitter: "https://x.com/flamefrags",
+    instagram: "https://www.instagram.com/flamefrags/",
+    subscribers: "400K+",
+    role: "PvP Champion",
+  },
+];
+
+export const latestVideos = [
+  {
+    title: "I Started a WAR on the Unstable SMP...",
+    thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+    channelName: "SpokeIsHere",
+    channelAvatar: "https://yt3.googleusercontent.com/ytc/APkrFKbkxWxbP_0hvNu_XU_NafKMxF-4gDq8sP2F1_Bw=s176-c-k-c0x00ffffff-no-rj",
+    views: "1.2M views",
+    date: "2 days ago",
+    url: "https://www.youtube.com/@Spokeishere",
+  },
+  {
+    title: "The BETRAYAL That Changed Everything...",
+    thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+    channelName: "ParrotX2",
+    channelAvatar: "https://yt3.googleusercontent.com/8sTxWMNLt7LnqqF_-RYI6d7i9jq2vvH-nG-B9yYKOvkJZmwz8Ol7ZU5f9C_pnF1GUn1nwG_ITA=s176-c-k-c0x00ffffff-no-rj",
+    views: "890K views",
+    date: "3 days ago",
+    url: "https://www.youtube.com/@ParrotX2",
+  },
+  {
+    title: "This Player BROKE The Rules...",
+    thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+    channelName: "WemmbuMC",
+    channelAvatar: "https://yt3.googleusercontent.com/Cn_ik9T5rrpQYCE2eKwBjVB-wLaL7CQeF9Zq7F9v6yzVxF_GnP8lT2gOY_JxKjM9b6UxeKxq=s176-c-k-c0x00ffffff-no-rj",
+    views: "650K views",
+    date: "5 days ago",
+    url: "https://www.youtube.com/@wemmbumc",
+  },
 ];
 
 export function calculateOverallRank(player: Player): number {

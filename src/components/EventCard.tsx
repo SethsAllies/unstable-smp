@@ -5,87 +5,50 @@ interface EventCardProps {
 }
 
 const typeColors = {
-  PvP: "bg-destructive",
-  Lore: "bg-secondary",
-  Challenge: "bg-accent text-background",
-  Tournament: "bg-tier-diamond text-background",
+  PvP: "bg-destructive/20 text-destructive",
+  Lore: "bg-secondary/20 text-secondary",
+  Challenge: "bg-accent/20 text-accent",
+  Tournament: "bg-tier-diamond/20 text-tier-diamond",
 };
 
 const statusColors = {
-  Upcoming: "bg-neon-blue text-background",
-  Live: "bg-primary text-primary-foreground animate-pulse-glow",
+  Upcoming: "bg-neon-blue/20 text-neon-blue",
+  Live: "bg-primary/20 text-primary animate-pulse",
   Completed: "bg-muted text-muted-foreground",
 };
 
 export function EventCard({ event }: EventCardProps) {
   return (
-    <div className="bg-card pixel-border pixel-shadow p-4">
-      {/* Status Badge */}
+    <div className="glass-card-hover p-4 mb-3">
       <div className="flex justify-between items-start mb-3">
-        <span className={`px-3 py-1 font-pixel text-xs ${statusColors[event.status]}`}>
+        <span className={`px-3 py-1 font-pixel text-xs rounded-lg ${statusColors[event.status]}`}>
           {event.status.toUpperCase()}
         </span>
-        <span className={`px-3 py-1 font-pixel text-xs ${typeColors[event.type]}`}>
+        <span className={`px-3 py-1 font-pixel text-xs rounded-lg ${typeColors[event.type]}`}>
           {event.type.toUpperCase()}
         </span>
       </div>
-
-      {/* Event Name */}
-      <h3 className="font-pixel text-sm text-foreground leading-relaxed mb-2">
-        {event.name}
-      </h3>
-
-      {/* Date */}
-      <p className="font-retro text-xl text-muted-foreground mb-3">
-        📅 {new Date(event.date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })}
+      <h3 className="font-pixel text-xs text-foreground leading-relaxed mb-2">{event.name}</h3>
+      <p className="font-retro text-lg text-muted-foreground mb-3">
+        📅 {new Date(event.date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
       </p>
-
-      {/* Description */}
-      <p className="font-retro text-lg text-muted-foreground mb-4">
-        {event.description}
-      </p>
-
-      {/* Participants */}
-      <div className="mb-3">
-        <p className="font-retro text-sm text-muted-foreground mb-1">PARTICIPANTS:</p>
-        <div className="flex flex-wrap gap-2">
-          {event.participants.map((participant) => (
-            <span
-              key={participant}
-              className="bg-muted px-2 py-1 font-retro text-lg text-foreground"
-            >
-              {participant}
-            </span>
+      <p className="font-retro text-muted-foreground mb-4">{event.description}</p>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {event.participants.slice(0, 3).map((p) => (
+          <span key={p} className="bg-muted/50 px-2 py-1 rounded font-retro text-sm text-foreground">{p}</span>
+        ))}
+        {event.participants.length > 3 && (
+          <span className="bg-muted/50 px-2 py-1 rounded font-retro text-sm text-muted-foreground">+{event.participants.length - 3}</span>
+        )}
+      </div>
+      {event.winners.length > 0 && (
+        <div className="flex items-center gap-2">
+          <span className="text-accent">🏆</span>
+          {event.winners.map((w) => (
+            <span key={w} className="bg-accent/20 text-accent px-2 py-1 rounded font-retro text-sm">{w}</span>
           ))}
         </div>
-      </div>
-
-      {/* Winners */}
-      {event.winners.length > 0 && (
-        <div className="mb-3">
-          <p className="font-retro text-sm text-accent mb-1">🏆 WINNERS:</p>
-          <div className="flex flex-wrap gap-2">
-            {event.winners.map((winner) => (
-              <span
-                key={winner}
-                className="bg-accent text-background px-2 py-1 font-retro text-lg"
-              >
-                {winner}
-              </span>
-            ))}
-          </div>
-        </div>
       )}
-
-      {/* Rewards */}
-      <div className="bg-muted/50 p-2 pixel-border">
-        <p className="font-retro text-sm text-muted-foreground">REWARDS:</p>
-        <p className="font-retro text-lg text-primary">{event.rewards}</p>
-      </div>
     </div>
   );
 }

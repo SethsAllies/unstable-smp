@@ -1,4 +1,4 @@
-import { Player, calculateOverallRank, getWinRate, getKDRatio } from "@/data/mockData";
+import { Player, calculateOverallRank, getKDRatio } from "@/data/mockData";
 
 interface LeaderboardProps {
   players: Player[];
@@ -17,16 +17,12 @@ export function Leaderboard({ players }: LeaderboardProps) {
   );
 
   return (
-    <div className="bg-card pixel-border pixel-shadow overflow-hidden">
-      {/* Header */}
-      <div className="bg-primary p-3">
-        <h2 className="font-pixel text-sm text-primary-foreground text-center">
-          ⚔️ LEADERBOARD ⚔️
-        </h2>
+    <div className="glass-card overflow-hidden">
+      <div className="gradient-primary p-4">
+        <h2 className="font-pixel text-sm text-primary-foreground text-center">⚔️ LEADERBOARD ⚔️</h2>
       </div>
 
-      {/* Table Header */}
-      <div className="grid grid-cols-7 gap-2 p-3 bg-muted font-retro text-sm text-muted-foreground border-b-4 border-border">
+      <div className="grid grid-cols-7 gap-2 p-4 bg-muted/50 font-retro text-sm text-muted-foreground border-b border-border">
         <span>RANK</span>
         <span className="col-span-2">PLAYER</span>
         <span>TIER</span>
@@ -35,57 +31,33 @@ export function Leaderboard({ players }: LeaderboardProps) {
         <span>SCORE</span>
       </div>
 
-      {/* Player Rows */}
       {sortedPlayers.map((player, index) => (
         <div
           key={player.id}
-          className={`grid grid-cols-7 gap-2 p-3 items-center border-b-2 border-border hover:bg-muted/50 transition-colors ${
-            index < 3 ? "bg-primary/10" : ""
-          }`}
+          className={`grid grid-cols-7 gap-2 p-4 items-center border-b border-border/50 hover:bg-muted/30 transition-colors ${index < 3 ? "bg-primary/5" : ""}`}
         >
-          {/* Rank */}
           <span className="font-pixel text-lg">
             {index === 0 && "🥇"}
             {index === 1 && "🥈"}
             {index === 2 && "🥉"}
             {index > 2 && `#${index + 1}`}
           </span>
-
-          {/* Player */}
-          <div className="col-span-2 flex items-center gap-2">
-            <span className="text-2xl">{player.avatar}</span>
-            <div>
-              <p className="font-pixel text-xs text-foreground leading-relaxed">
-                {player.displayName}
-              </p>
-              <p className="font-retro text-sm text-muted-foreground">
-                {player.team}
-              </p>
-            </div>
-            {player.isOnline && (
-              <span className="w-2 h-2 bg-primary animate-pulse" />
+          <div className="col-span-2 flex items-center gap-3">
+            {player.profileImage ? (
+              <img src={player.profileImage} alt={player.displayName} className="w-10 h-10 rounded-full object-cover" />
+            ) : (
+              <span className="text-2xl">{player.avatar}</span>
             )}
+            <div>
+              <p className="font-pixel text-xs text-foreground">{player.displayName}</p>
+              <p className="font-retro text-sm text-muted-foreground">{player.team}</p>
+            </div>
+            {player.isOnline && <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />}
           </div>
-
-          {/* Tier */}
-          <span className={`font-pixel text-xs ${tierColors[player.tier]}`}>
-            {player.tier}
-          </span>
-
-          {/* PVP Score */}
-          <span className="font-retro text-xl text-destructive">
-            {player.pvpScore}
-          </span>
-
-          {/* K/D */}
-          <span className="font-retro text-xl text-accent">
-            {getKDRatio(player)}
-          </span>
-
-          {/* Overall Score */}
-          <span className="font-pixel text-xs text-primary retro-glow">
-            {calculateOverallRank(player)}
-          </span>
+          <span className={`font-pixel text-xs ${tierColors[player.tier]}`}>{player.tier}</span>
+          <span className="font-retro text-xl text-destructive">{player.pvpScore}</span>
+          <span className="font-retro text-xl text-accent">{getKDRatio(player)}</span>
+          <span className="font-pixel text-xs text-primary text-glow">{calculateOverallRank(player)}</span>
         </div>
       ))}
     </div>
