@@ -26,27 +26,27 @@ export function DiscordBanner() {
 
           {/* Content */}
           <div className="flex-1 text-center md:text-left">
-            <h3 className="font-pixel text-sm md:text-base text-foreground mb-2">
+            <h3 className="text-lg md:text-xl font-bold text-foreground mb-2">
               JOIN THE COMMUNITY
             </h3>
-            <p className="font-retro text-xl text-muted-foreground mb-3">
+            <p className="text-muted-foreground mb-3">
               Connect with fans, get event updates, and discuss the latest SMP drama!
             </p>
             <div className="flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
-                <span className="font-retro">5,000+ Members</span>
+                <span className="text-sm">5,000+ Members</span>
               </div>
               <div className="flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-secondary" />
-                <span className="font-retro">Active 24/7</span>
+                <span className="text-sm">Active 24/7</span>
               </div>
             </div>
           </div>
 
           {/* CTA Button */}
           <div className="flex-shrink-0">
-            <div className="px-6 py-3 gradient-primary rounded-xl font-pixel text-xs text-primary-foreground flex items-center gap-2 group-hover:glow-primary transition-all">
+            <div className="px-6 py-3 gradient-primary rounded-xl text-sm font-semibold text-primary-foreground flex items-center gap-2 group-hover:glow-primary transition-all">
               JOIN NOW
               <ExternalLink className="w-4 h-4" />
             </div>

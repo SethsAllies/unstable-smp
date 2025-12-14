@@ -35,18 +35,18 @@ export function CreatorCard({
           </div>
         </div>
         <div className="flex-1">
-          <h3 className="font-pixel text-xs text-foreground group-hover:text-primary transition-colors">
+          <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
             {name}
           </h3>
-          <p className="font-retro text-lg text-muted-foreground">@{username}</p>
-          <p className="font-retro text-sm text-secondary">{role}</p>
+          <p className="text-sm text-muted-foreground">@{username}</p>
+          <p className="text-xs text-secondary">{role}</p>
         </div>
       </div>
 
       {subscribers && (
         <div className="mt-4 px-3 py-2 bg-muted/50 rounded-lg">
-          <p className="font-retro text-muted-foreground text-sm">Subscribers</p>
-          <p className="font-pixel text-xs text-primary">{subscribers}</p>
+          <p className="text-muted-foreground text-xs">Subscribers</p>
+          <p className="text-sm font-bold text-primary">{subscribers}</p>
         </div>
       )}
 
@@ -59,7 +59,7 @@ export function CreatorCard({
             className="flex-1 flex items-center justify-center gap-2 py-2 bg-destructive/20 hover:bg-destructive/40 rounded-lg transition-colors group/btn"
           >
             <Youtube className="w-4 h-4 text-destructive" />
-            <span className="font-retro text-sm text-destructive">YouTube</span>
+            <span className="text-sm text-destructive">YouTube</span>
           </a>
         )}
         {twitter && (
