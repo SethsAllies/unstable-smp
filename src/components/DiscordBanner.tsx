@@ -35,7 +35,7 @@ export function DiscordBanner() {
             <div className="flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
-                <span className="text-sm">5,000+ Members</span>
+                <span className="text-sm">100,000+ Members</span>
               </div>
               <div className="flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-secondary" />

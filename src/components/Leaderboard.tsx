@@ -19,10 +19,10 @@ export function Leaderboard({ players }: LeaderboardProps) {
   return (
     <div className="glass-card overflow-hidden">
       <div className="gradient-primary p-4">
-        <h2 className="font-pixel text-sm text-primary-foreground text-center">⚔️ LEADERBOARD ⚔️</h2>
+        <h2 className="text-sm font-bold text-primary-foreground text-center">⚔️ LEADERBOARD ⚔️</h2>
       </div>
 
-      <div className="grid grid-cols-7 gap-2 p-4 bg-muted/50 font-retro text-sm text-muted-foreground border-b border-border">
+      <div className="grid grid-cols-7 gap-2 p-4 bg-muted/50 text-sm font-semibold text-muted-foreground border-b border-border">
         <span>RANK</span>
         <span className="col-span-2">PLAYER</span>
         <span>TIER</span>
@@ -36,7 +36,7 @@ export function Leaderboard({ players }: LeaderboardProps) {
           key={player.id}
           className={`grid grid-cols-7 gap-2 p-4 items-center border-b border-border/50 hover:bg-muted/30 transition-colors ${index < 3 ? "bg-primary/5" : ""}`}
         >
-          <span className="font-pixel text-lg">
+          <span className="text-lg font-bold">
             {index === 0 && "🥇"}
             {index === 1 && "🥈"}
             {index === 2 && "🥉"}
@@ -49,15 +49,15 @@ export function Leaderboard({ players }: LeaderboardProps) {
               <span className="text-2xl">{player.avatar}</span>
             )}
             <div>
-              <p className="font-pixel text-xs text-foreground">{player.displayName}</p>
-              <p className="font-retro text-sm text-muted-foreground">{player.team}</p>
+              <p className="text-sm font-bold text-foreground">{player.displayName}</p>
+              <p className="text-xs text-muted-foreground">{player.team}</p>
             </div>
             {player.isOnline && <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />}
           </div>
-          <span className={`font-pixel text-xs ${tierColors[player.tier]}`}>{player.tier}</span>
-          <span className="font-retro text-xl text-destructive">{player.pvpScore}</span>
-          <span className="font-retro text-xl text-accent">{getKDRatio(player)}</span>
-          <span className="font-pixel text-xs text-primary text-glow">{calculateOverallRank(player)}</span>
+          <span className={`text-xs font-bold ${tierColors[player.tier]}`}>{player.tier}</span>
+          <span className="text-lg text-destructive">{player.pvpScore}</span>
+          <span className="text-lg text-accent">{getKDRatio(player)}</span>
+          <span className="text-sm font-bold text-primary text-glow">{calculateOverallRank(player)}</span>
         </div>
       ))}
     </div>
