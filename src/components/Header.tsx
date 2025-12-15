@@ -33,14 +33,14 @@ export function Header() {
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 backdrop-blur-sm rounded-full mb-6">
               <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span className="font-retro text-primary">SEASON 3 NOW LIVE</span>
+              <span className="text-sm font-semibold text-primary">SEASON 2 NOW LIVE</span>
             </div>
-            <h1 className="font-pixel text-2xl md:text-4xl text-foreground leading-relaxed mb-4">
+            <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight mb-4">
               <span className="gradient-text">UNSTABLE</span>
               <br />
               <span className="text-foreground">SMP</span>
             </h1>
-            <p className="font-retro text-2xl md:text-3xl text-muted-foreground mb-8">
+            <p className="text-xl md:text-2xl text-muted-foreground mb-8">
               The ultimate Minecraft content series. Track stats, watch events, and follow the chaos.
             </p>
             <div className="flex flex-wrap gap-4">
@@ -48,13 +48,13 @@ export function Header() {
                 href="https://discord.gg/unstableevents"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 gradient-primary rounded-xl font-pixel text-xs text-primary-foreground hover:glow-primary transition-all"
+                className="px-6 py-3 gradient-primary rounded-xl text-sm font-semibold text-primary-foreground hover:glow-primary transition-all"
               >
                 JOIN DISCORD
               </a>
               <a
                 href="#players"
-                className="px-6 py-3 glass-card hover:bg-card/90 rounded-xl font-pixel text-xs text-foreground transition-all"
+                className="px-6 py-3 glass-card hover:bg-card/90 rounded-xl text-sm font-semibold text-foreground transition-all"
               >
                 VIEW STATS
               </a>
@@ -67,7 +67,7 @@ export function Header() {
       <nav className="glass-card p-2 mb-8">
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center justify-between px-4 py-2">
-          <span className="font-pixel text-xs text-primary">MENU</span>
+          <span className="text-sm font-bold text-primary">MENU</span>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-foreground"
@@ -83,7 +83,7 @@ export function Header() {
               key={item.label}
               href={item.href}
               onClick={() => setActiveTab(item.label)}
-              className={`px-6 py-3 font-pixel text-xs rounded-xl transition-all ${
+              className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
                 activeTab === item.label
                   ? "gradient-primary text-primary-foreground glow-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -105,7 +105,7 @@ export function Header() {
                   setActiveTab(item.label);
                   setMobileMenuOpen(false);
                 }}
-                className={`px-4 py-3 font-pixel text-xs rounded-xl transition-all ${
+                className={`px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
                   activeTab === item.label
                     ? "gradient-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -122,14 +122,14 @@ export function Header() {
       <div className="glass-card px-4 md:px-6 py-3 flex flex-wrap justify-between items-center gap-4 mb-8">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 bg-primary rounded-full animate-pulse-glow" />
-          <span className="font-retro text-lg text-primary">LIVE</span>
+          <span className="text-sm font-semibold text-primary">LIVE</span>
         </div>
-        <span className="font-retro text-lg text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           Updated: {new Date().toLocaleTimeString()}
         </span>
         <div className="flex items-center gap-2">
-          <span className="font-retro text-lg text-muted-foreground">Online:</span>
-          <span className="font-pixel text-xs text-accent">3/6</span>
+          <span className="text-sm text-muted-foreground">Online:</span>
+          <span className="text-sm font-bold text-accent">3/6</span>
         </div>
       </div>
     </header>

@@ -2,10 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "@fontsource/press-start-2p";
-@import "@fontsource/vt323";
-
-/* Modern Unstable SMP Dashboard Design System */
+/* Modern Unstable SMP Dashboard Design System - Arial Only */
 
 @layer base {
   :root {
@@ -93,14 +90,7 @@
 }
 
 @layer utilities {
-  .font-heading {
-    font-family: Arial, Helvetica, sans-serif;
-    @apply font-bold tracking-tight;
-  }
-  
-  .font-body {
-    font-family: Arial, Helvetica, sans-serif;
-  }
+  /* Remove legacy font classes - everything uses Arial now */
 
   /* Modern glass card */
   .glass-card {
