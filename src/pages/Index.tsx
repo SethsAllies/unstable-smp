@@ -3,11 +3,11 @@ import { PlayerCard } from "@/components/PlayerCard";
 import { EventCard } from "@/components/EventCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { TeamStats } from "@/components/TeamStats";
-import { CreatorsSection } from "@/components/CreatorsSection";
-import { LatestVideosSection } from "@/components/LatestVideosSection";
+import { CreatorCard } from "@/components/CreatorCard";
+import { VideoPreview } from "@/components/VideoPreview";
 import { DiscordBanner } from "@/components/DiscordBanner";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
-import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
+import { players, events, creators, latestVideos, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Users, Calendar, Zap, Trophy } from "lucide-react";
 
 const Index = () => {
@@ -60,10 +60,30 @@ const Index = () => {
         </div>
 
         {/* Creators Section */}
-        <CreatorsSection />
+        <section id="creators" className="mb-12">
+          <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
+            OFFICIAL CREATORS
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {creators.map((creator) => (
+              <CreatorCard key={creator.username} {...creator} />
+            ))}
+          </div>
+        </section>
 
         {/* Latest Videos */}
-        <LatestVideosSection />
+        <section className="mb-12">
+          <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center text-lg">▶️</span>
+            LATEST VIDEOS
+          </h2>
+          <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {latestVideos.map((video) => (
+              <VideoPreview key={video.id} {...video} />
+            ))}
+          </div>
+        </section>
 
         {/* Embedded Wiki Section */}
         <section id="wiki">
