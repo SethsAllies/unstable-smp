@@ -14,7 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      players: {
+        Row: {
+          bio: string | null
+          created_at: string
+          deaths: number | null
+          display_name: string
+          event_score: number | null
+          id: string
+          instagram_url: string | null
+          is_creator: boolean | null
+          is_dashboard_creator: boolean | null
+          is_online: boolean | null
+          kills: number | null
+          lore_points: number | null
+          losses: number | null
+          player_id: string
+          profile_image: string | null
+          pvp_score: number | null
+          role: string | null
+          subscriber_count: string | null
+          team: string | null
+          tier: string | null
+          twitch_url: string | null
+          twitter_url: string | null
+          updated_at: string
+          username: string
+          wins: number | null
+          youtube_channel_id: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          deaths?: number | null
+          display_name: string
+          event_score?: number | null
+          id?: string
+          instagram_url?: string | null
+          is_creator?: boolean | null
+          is_dashboard_creator?: boolean | null
+          is_online?: boolean | null
+          kills?: number | null
+          lore_points?: number | null
+          losses?: number | null
+          player_id: string
+          profile_image?: string | null
+          pvp_score?: number | null
+          role?: string | null
+          subscriber_count?: string | null
+          team?: string | null
+          tier?: string | null
+          twitch_url?: string | null
+          twitter_url?: string | null
+          updated_at?: string
+          username: string
+          wins?: number | null
+          youtube_channel_id?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          deaths?: number | null
+          display_name?: string
+          event_score?: number | null
+          id?: string
+          instagram_url?: string | null
+          is_creator?: boolean | null
+          is_dashboard_creator?: boolean | null
+          is_online?: boolean | null
+          kills?: number | null
+          lore_points?: number | null
+          losses?: number | null
+          player_id?: string
+          profile_image?: string | null
+          pvp_score?: number | null
+          role?: string | null
+          subscriber_count?: string | null
+          team?: string | null
+          tier?: string | null
+          twitch_url?: string | null
+          twitter_url?: string | null
+          updated_at?: string
+          username?: string
+          wins?: number | null
+          youtube_channel_id?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
