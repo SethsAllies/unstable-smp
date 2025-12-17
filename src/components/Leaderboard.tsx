@@ -52,7 +52,6 @@ export function Leaderboard({ players }: LeaderboardProps) {
               <p className="text-sm font-bold text-foreground">{player.displayName}</p>
               <p className="text-xs text-muted-foreground">{player.team}</p>
             </div>
-            {player.isOnline && <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />}
           </div>
           <span className={`text-xs font-bold ${tierColors[player.tier]}`}>{player.tier}</span>
           <span className="text-lg text-destructive">{player.pvpScore}</span>

@@ -33,13 +33,6 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
         #{rank}
       </div>
 
-      {/* Online Indicator */}
-      {player.isOnline && (
-        <div className="absolute top-4 right-4 flex items-center gap-2">
-          <span className="w-3 h-3 bg-primary rounded-full animate-pulse-glow" />
-          <span className="text-primary text-sm font-semibold">ONLINE</span>
-        </div>
-      )}
 
       {/* Header */}
       <div className="flex items-center gap-4 mt-4 mb-4">
