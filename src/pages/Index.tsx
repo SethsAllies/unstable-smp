@@ -1,14 +1,52 @@
+import { useMemo } from "react";
 import { Header } from "@/components/Header";
 import { PlayerCard } from "@/components/PlayerCard";
 import { EventCard } from "@/components/EventCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { TeamStats } from "@/components/TeamStats";
-import { CreatorCard } from "@/components/CreatorCard";
-import { VideoPreview } from "@/components/VideoPreview";
+import { LiveCreatorCard } from "@/components/LiveCreatorCard";
+import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { DiscordBanner } from "@/components/DiscordBanner";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
-import { players, events, creators, latestVideos, calculateOverallRank, backgroundImages } from "@/data/mockData";
-import { Users, Calendar, Zap, Trophy } from "lucide-react";
+import { useYouTubeStats, CREATOR_CHANNEL_IDS } from "@/hooks/useYouTubeStats";
+import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
+import { Users, Calendar, Zap, Trophy, Loader2 } from "lucide-react";
+
+// Creator data with channel IDs
+const liveCreators = [
+  {
+    name: "SpokeIsHere",
+    username: "Spokeishere",
+    channelId: CREATOR_CHANNEL_IDS.SpokeIsHere,
+    youtube: "https://www.youtube.com/@Spokeishere",
+    twitter: "https://twitter.com/spokeishere",
+    instagram: "https://www.instagram.com/spokehere/",
+    role: "SMP Founder",
+  },
+  {
+    name: "ParrotX2",
+    username: "ParrotX2",
+    channelId: CREATOR_CHANNEL_IDS.ParrotX2,
+    youtube: "https://www.youtube.com/@ParrotX2",
+    role: "Content Creator",
+  },
+  {
+    name: "Wemmbu",
+    username: "wemmbumc",
+    channelId: CREATOR_CHANNEL_IDS.Wemmbu,
+    youtube: "https://www.youtube.com/@wemmbumc",
+    role: "Lore Master",
+  },
+  {
+    name: "FlameFrags",
+    username: "FlameFragsMC",
+    channelId: CREATOR_CHANNEL_IDS.FlameFrags,
+    youtube: "https://www.youtube.com/@FlameFragsMC",
+    twitter: "https://x.com/flamefrags",
+    instagram: "https://www.instagram.com/flamefrags/",
+    role: "PvP Champion",
+  },
+];
 
 const Index = () => {
   const sortedPlayers = [...players].sort(
@@ -18,6 +56,19 @@ const Index = () => {
   const liveEvents = events.filter((e) => e.status === "Live");
   const upcomingEvents = events.filter((e) => e.status === "Upcoming");
   const completedEvents = events.filter((e) => e.status === "Completed");
+
+  // Fetch live YouTube stats
+  const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
+  const { channels, videos, loading, error } = useYouTubeStats(channelIds);
+
+  // Create a map for quick channel lookup
+  const channelMap = useMemo(() => {
+    const map: Record<string, typeof channels[0]> = {};
+    channels.forEach(channel => {
+      map[channel.channelId] = channel;
+    });
+    return map;
+  }, [channels]);
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -59,29 +110,55 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Creators Section */}
+        {/* Creators Section with Live Stats */}
         <section id="creators" className="mb-12">
           <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
             <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
             OFFICIAL CREATORS
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+            {!loading && !error && (
+              <span className="text-xs font-normal text-primary ml-2">● LIVE STATS</span>
+            )}
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {creators.map((creator) => (
-              <CreatorCard key={creator.username} {...creator} />
+          {error && (
+            <p className="text-sm text-destructive mb-4">Failed to load live stats: {error}</p>
+          )}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {liveCreators.map((creator) => (
+              <LiveCreatorCard 
+                key={creator.username} 
+                {...creator}
+                channelData={channelMap[creator.channelId]}
+                loading={loading}
+              />
             ))}
           </div>
         </section>
 
-        {/* Latest Videos */}
+        {/* Latest Videos with Live Data */}
         <section className="mb-12">
           <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
             <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center text-lg">▶️</span>
             LATEST VIDEOS
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+            {!loading && videos.length > 0 && (
+              <span className="text-xs font-normal text-primary ml-2">● LIVE</span>
+            )}
           </h2>
           <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {latestVideos.map((video) => (
-              <VideoPreview key={video.id} {...video} />
-            ))}
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <VideoPreviewSkeleton key={i} />
+              ))
+            ) : videos.length > 0 ? (
+              videos.slice(0, 5).map((video) => (
+                <LiveVideoPreview key={video.videoId} video={video} />
+              ))
+            ) : (
+              <p className="col-span-full text-center text-muted-foreground py-8">
+                No videos available
+              </p>
+            )}
           </div>
         </section>
 
