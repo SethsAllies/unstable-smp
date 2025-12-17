@@ -1,17 +1,24 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
 const navItems = [
-  { label: "HOME", href: "#home" },
-  { label: "PLAYERS", href: "#players" },
-  { label: "CREATORS", href: "#creators" },
-  { label: "EVENTS", href: "#events" },
-  { label: "WIKI", href: "#wiki" },
+  { label: "HOME", href: "/" },
+  { label: "PLAYERS", href: "/players" },
+  { label: "CREATORS", href: "/#creators" },
+  { label: "EVENTS", href: "/#events" },
+  { label: "WIKI", href: "/#wiki" },
 ];
 
 export function Header() {
-  const [activeTab, setActiveTab] = useState("HOME");
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  const isActive = (href: string) => {
+    if (href === "/") return location.pathname === "/";
+    if (href === "/players") return location.pathname === "/players";
+    return false;
+  };
 
   return (
     <header className="relative z-50">
@@ -76,44 +83,67 @@ export function Header() {
           </button>
         </div>
 
-        {/* Desktop Navigation */}
         <div className="hidden md:flex justify-center gap-2">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              onClick={() => setActiveTab(item.label)}
-              className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
-                activeTab === item.label
-                  ? "gradient-primary text-primary-foreground glow-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-
-        {/* Mobile Navigation */}
-        {mobileMenuOpen && (
-          <div className="md:hidden flex flex-col gap-2 p-4">
-            {navItems.map((item) => (
-              <a
+          {navItems.map((item) => {
+            const isExternal = item.href.startsWith("/#");
+            if (isExternal) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all text-muted-foreground hover:text-foreground hover:bg-muted/50`}
+                >
+                  {item.label}
+                </a>
+              );
+            }
+            return (
+              <Link
                 key={item.label}
-                href={item.href}
-                onClick={() => {
-                  setActiveTab(item.label);
-                  setMobileMenuOpen(false);
-                }}
-                className={`px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-                  activeTab === item.label
-                    ? "gradient-primary text-primary-foreground"
+                to={item.href}
+                className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
+                  isActive(item.href)
+                    ? "gradient-primary text-primary-foreground glow-primary"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 }`}
               >
                 {item.label}
-              </a>
-            ))}
+              </Link>
+            );
+          })}
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden flex flex-col gap-2 p-4">
+            {navItems.map((item) => {
+              const isExternal = item.href.startsWith("/#");
+              if (isExternal) {
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-4 py-3 text-sm font-semibold rounded-xl transition-all text-muted-foreground hover:text-foreground hover:bg-muted/50`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              }
+              return (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+                    isActive(item.href)
+                      ? "gradient-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         )}
       </nav>
@@ -128,8 +158,8 @@ export function Header() {
           Updated: {new Date().toLocaleTimeString()}
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Online:</span>
-          <span className="text-sm font-bold text-accent">3/6</span>
+          <span className="text-sm text-muted-foreground">Players:</span>
+          <span className="text-sm font-bold text-accent">10</span>
         </div>
       </div>
     </header>

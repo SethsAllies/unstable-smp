@@ -1,4 +1,4 @@
-import { Youtube, Twitter, Instagram, ExternalLink } from "lucide-react";
+import { Youtube, Twitter, Instagram } from "lucide-react";
 
 interface CreatorCardProps {
   name: string;
@@ -7,7 +7,7 @@ interface CreatorCardProps {
   youtube?: string;
   twitter?: string;
   instagram?: string;
-  subscribers?: string;
+  views?: string;
   role: string;
 }
 
@@ -18,7 +18,7 @@ export function CreatorCard({
   youtube,
   twitter,
   instagram,
-  subscribers,
+  views,
   role,
 }: CreatorCardProps) {
   return (
@@ -43,10 +43,10 @@ export function CreatorCard({
         </div>
       </div>
 
-      {subscribers && (
+      {views && (
         <div className="mt-4 px-3 py-2 bg-muted/50 rounded-lg">
-          <p className="text-muted-foreground text-xs">Subscribers</p>
-          <p className="text-sm font-bold text-primary">{subscribers}</p>
+          <p className="text-muted-foreground text-xs">Total Views</p>
+          <p className="text-sm font-bold text-primary">{views}</p>
         </div>
       )}
 
