@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 const navItems = [
   { label: "HOME", href: "/" },
   { label: "PLAYERS", href: "/players" },
-  { label: "CREATORS", href: "/#creators" },
+  { label: "CREATORS", href: "/creators" },
   { label: "EVENTS", href: "/#events" },
   { label: "WIKI", href: "/#wiki" },
 ];
@@ -16,8 +16,8 @@ export function Header() {
   
   const isActive = (href: string) => {
     if (href === "/") return location.pathname === "/";
-    if (href === "/players") return location.pathname === "/players";
-    return false;
+    if (href.startsWith("/#")) return false;
+    return location.pathname.startsWith(href);
   };
 
   return (

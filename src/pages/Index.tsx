@@ -12,11 +12,11 @@ import { useYouTubeStats, CREATOR_CHANNEL_IDS } from "@/hooks/useYouTubeStats";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Users, Calendar, Zap, Trophy, Loader2 } from "lucide-react";
 
-// Creator data with channel IDs
+// Official Creators with channel IDs
 const liveCreators = [
   {
     name: "SpokeIsHere",
-    username: "Spokeishere",
+    username: "spokeishere",
     channelId: CREATOR_CHANNEL_IDS.SpokeIsHere,
     youtube: "https://www.youtube.com/@Spokeishere",
     twitter: "https://twitter.com/spokeishere",
@@ -25,21 +25,21 @@ const liveCreators = [
   },
   {
     name: "ParrotX2",
-    username: "ParrotX2",
+    username: "parrotx2",
     channelId: CREATOR_CHANNEL_IDS.ParrotX2,
     youtube: "https://www.youtube.com/@ParrotX2",
     role: "Content Creator",
   },
   {
     name: "Wemmbu",
-    username: "wemmbumc",
+    username: "wemmbu",
     channelId: CREATOR_CHANNEL_IDS.Wemmbu,
     youtube: "https://www.youtube.com/@wemmbumc",
     role: "Lore Master",
   },
   {
     name: "FlameFrags",
-    username: "FlameFragsMC",
+    username: "flamefrags",
     channelId: CREATOR_CHANNEL_IDS.FlameFrags,
     youtube: "https://www.youtube.com/@FlameFragsMC",
     twitter: "https://x.com/flamefrags",
@@ -47,6 +47,16 @@ const liveCreators = [
     role: "PvP Champion",
   },
 ];
+
+// Dashboard Creator
+const dashboardCreator = {
+  name: "Seth",
+  username: "alliedseth",
+  channelId: CREATOR_CHANNEL_IDS.Seth,
+  youtube: "https://www.youtube.com/@sethsallies",
+  twitter: "https://x.com/alliedseth",
+  role: "Dashboard Creator",
+};
 
 const Index = () => {
   const sortedPlayers = [...players].sort(
@@ -57,7 +67,7 @@ const Index = () => {
   const upcomingEvents = events.filter((e) => e.status === "Upcoming");
   const completedEvents = events.filter((e) => e.status === "Completed");
 
-  // Fetch live YouTube stats
+  // Fetch live YouTube stats (include Seth's channel)
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, videos, loading, error } = useYouTubeStats(channelIds);
 
@@ -132,6 +142,19 @@ const Index = () => {
                 loading={loading}
               />
             ))}
+          </div>
+
+          {/* Dashboard Creator */}
+          <h2 className="text-xl font-bold text-foreground mt-10 mb-6 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-lg">🛠️</span>
+            DASHBOARD CREATOR
+          </h2>
+          <div className="max-w-sm">
+            <LiveCreatorCard 
+              {...dashboardCreator}
+              channelData={channelMap[dashboardCreator.channelId]}
+              loading={loading}
+            />
           </div>
         </section>
 

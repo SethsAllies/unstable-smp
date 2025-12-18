@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Players from "./pages/Players";
+import Creators from "./pages/Creators";
+import CreatorProfile from "./pages/CreatorProfile";
+import SocialRedirect from "./pages/SocialRedirect";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,6 +21,9 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/players" element={<Players />} />
+          <Route path="/creators" element={<Creators />} />
+          <Route path="/creator/:username" element={<CreatorProfile />} />
+          <Route path="/creator/:username/:social" element={<SocialRedirect />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
