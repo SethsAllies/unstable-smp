@@ -63,9 +63,19 @@ export default function Creators() {
     const map: Record<string, typeof channels[0]> = {};
     channels.forEach(channel => {
       map[channel.channelId] = channel;
+      // Also map by normalized title for handle-fetched channels
+      const normalizedTitle = channel.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+      map[normalizedTitle] = channel;
     });
     return map;
   }, [channels]);
+
+  // Helper to find channel data for a creator
+  const getChannelData = (creator: { name: string; channelId: string }) => {
+    if (channelMap[creator.channelId]) return channelMap[creator.channelId];
+    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return channelMap[normalizedName];
+  };
 
   const officialCreators = allCreators.filter(c => c.isOfficial);
   const dashboardCreator = allCreators.find(c => !c.isOfficial);
@@ -100,7 +110,7 @@ export default function Creators() {
               <Link key={creator.username} to={`/creator/${creator.username}`}>
                 <LiveCreatorCard 
                   {...creator}
-                  channelData={channelMap[creator.channelId]}
+                  channelData={getChannelData(creator)}
                   loading={loading}
                 />
               </Link>
@@ -117,7 +127,7 @@ export default function Creators() {
                 <Link to={`/creator/${dashboardCreator.username}`}>
                   <LiveCreatorCard 
                     {...dashboardCreator}
-                    channelData={channelMap[dashboardCreator.channelId]}
+                    channelData={getChannelData(dashboardCreator)}
                     loading={loading}
                   />
                 </Link>
