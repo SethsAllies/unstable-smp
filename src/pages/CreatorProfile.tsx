@@ -67,11 +67,20 @@ export default function CreatorProfile() {
   );
 
   const channelIds = useMemo(() => 
-    creator ? [creator.channelId] : [], 
-    [creator]
+    Object.values(CREATOR_CHANNEL_IDS), 
+    []
   );
   const { channels, loading } = useYouTubeStats(channelIds);
-  const channelData = channels[0];
+  
+  // Find channel data by matching normalized name
+  const channelData = useMemo(() => {
+    if (!creator) return undefined;
+    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return channels.find(c => {
+      const normalizedTitle = c.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return c.channelId === creator.channelId || normalizedTitle.includes(normalizedName) || normalizedName.includes(normalizedTitle);
+    });
+  }, [channels, creator]);
 
   if (!creator) {
     return <Navigate to="/players" replace />;

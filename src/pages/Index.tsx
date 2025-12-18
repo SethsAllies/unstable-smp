@@ -71,14 +71,27 @@ const Index = () => {
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, videos, loading, error } = useYouTubeStats(channelIds);
 
-  // Create a map for quick channel lookup
+  // Create a map for quick channel lookup by title (since handle lookup returns different IDs)
   const channelMap = useMemo(() => {
     const map: Record<string, typeof channels[0]> = {};
     channels.forEach(channel => {
+      // Map by channelId for direct matches
       map[channel.channelId] = channel;
+      // Also map by normalized title for handle-fetched channels
+      const normalizedTitle = channel.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+      map[normalizedTitle] = channel;
     });
     return map;
   }, [channels]);
+
+  // Helper to find channel data for a creator
+  const getChannelData = (creator: { name: string; channelId: string }) => {
+    // Try direct ID match first
+    if (channelMap[creator.channelId]) return channelMap[creator.channelId];
+    // Try normalized name match
+    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return channelMap[normalizedName];
+  };
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -138,7 +151,7 @@ const Index = () => {
               <LiveCreatorCard 
                 key={creator.username} 
                 {...creator}
-                channelData={channelMap[creator.channelId]}
+                channelData={getChannelData(creator)}
                 loading={loading}
               />
             ))}
@@ -152,7 +165,7 @@ const Index = () => {
           <div className="max-w-sm">
             <LiveCreatorCard 
               {...dashboardCreator}
-              channelData={channelMap[dashboardCreator.channelId]}
+              channelData={getChannelData(dashboardCreator)}
               loading={loading}
             />
           </div>
