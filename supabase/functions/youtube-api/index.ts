@@ -25,34 +25,88 @@ serve(async (req) => {
     }
 
     if (action === 'getChannelInfo' && channelIds?.length > 0) {
-      // Fetch channel info for multiple channels
+      const allChannels: any[] = [];
+      
+      // YouTube handles for the creators (fallback if ID doesn't work)
+      const handleMap: Record<string, string> = {
+        'spokeishere': '@Spokeishere',
+        'parrotx2': '@ParrotX2',
+        'wemmbu': '@wemmbumc',
+        'flamefrags': '@FlameFragsMC',
+        'seth': '@sethsallies',
+      };
+
+      // First try fetching by channel IDs
       const channelIdsStr = channelIds.join(',');
       const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelIdsStr}&key=${youtubeApiKey}`;
       
-      console.log(`Fetching channel info for: ${channelIdsStr}`);
+      console.log(`Fetching channel info for IDs: ${channelIdsStr}`);
       
       const response = await fetch(url);
       const data = await response.json();
       
       if (data.error) {
-        console.error('YouTube API error:', data.error);
+        console.error('YouTube API error:', JSON.stringify(data.error));
         throw new Error(data.error.message);
       }
 
-      const channels = data.items?.map((item: any) => ({
-        channelId: item.id,
-        title: item.snippet.title,
-        description: item.snippet.description,
-        profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
-        subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
-        subscriberCountRaw: item.statistics.subscriberCount,
-        viewCount: item.statistics.viewCount,
-        videoCount: item.statistics.videoCount,
-      })) || [];
+      if (data.items) {
+        data.items.forEach((item: any) => {
+          allChannels.push({
+            channelId: item.id,
+            title: item.snippet.title,
+            description: item.snippet.description,
+            profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
+            subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
+            subscriberCountRaw: item.statistics.subscriberCount,
+            viewCount: item.statistics.viewCount,
+            videoCount: item.statistics.videoCount,
+          });
+        });
+      }
 
-      console.log(`Successfully fetched ${channels.length} channels`);
+      // For any channel IDs that didn't return results, try fetching by handle
+      const foundIds = new Set(allChannels.map(c => c.channelId));
+      for (const channelId of channelIds) {
+        if (!foundIds.has(channelId)) {
+          // Try to find handle for this channel ID from our mapping
+          for (const [key, handle] of Object.entries(handleMap)) {
+            const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle=${handle.replace('@', '')}&key=${youtubeApiKey}`;
+            console.log(`Trying handle fallback for ${handle}`);
+            
+            try {
+              const handleResponse = await fetch(handleUrl);
+              const handleData = await handleResponse.json();
+              
+              if (handleData.items && handleData.items.length > 0) {
+                const item = handleData.items[0];
+                // Only add if not already in results
+                if (!foundIds.has(item.id)) {
+                  allChannels.push({
+                    channelId: item.id,
+                    title: item.snippet.title,
+                    description: item.snippet.description,
+                    profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
+                    subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
+                    subscriberCountRaw: item.statistics.subscriberCount,
+                    viewCount: item.statistics.viewCount,
+                    videoCount: item.statistics.videoCount,
+                  });
+                  foundIds.add(item.id);
+                  console.log(`Successfully fetched ${item.snippet.title} via handle ${handle}`);
+                }
+              }
+            } catch (e) {
+              console.log(`Handle fallback failed for ${handle}`);
+            }
+          }
+          break; // Only do handle fallback once
+        }
+      }
 
-      return new Response(JSON.stringify({ channels }), {
+      console.log(`Successfully fetched ${allChannels.length} channels total`);
+
+      return new Response(JSON.stringify({ channels: allChannels }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

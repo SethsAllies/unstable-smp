@@ -111,7 +111,7 @@ export function EmbeddedWiki() {
                   <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
                     {article.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                  <p className="text-sm text-muted-foreground mt-1 line-clamp-5">
                     {article.summary}
                   </p>
                   <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
