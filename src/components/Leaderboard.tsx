@@ -1,7 +1,11 @@
-import { Player, calculateOverallRank, getKDRatio } from "@/data/mockData";
+import { useState, useEffect, useCallback } from "react";
+import { Player, calculateOverallRank, getKDRatio, players as mockPlayers } from "@/data/mockData";
+import { RefreshCw, Loader2 } from "lucide-react";
 
 interface LeaderboardProps {
-  players: Player[];
+  players?: Player[];
+  limit?: number;
+  autoRefresh?: boolean;
 }
 
 const tierColors = {
@@ -11,15 +15,66 @@ const tierColors = {
   Diamond: "text-tier-diamond",
 };
 
-export function Leaderboard({ players }: LeaderboardProps) {
-  const sortedPlayers = [...players].sort(
-    (a, b) => calculateOverallRank(b) - calculateOverallRank(a)
-  );
+// Refresh interval: 5 minutes
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+export function Leaderboard({ players: initialPlayers, limit = 10, autoRefresh = true }: LeaderboardProps) {
+  const [players, setPlayers] = useState<Player[]>(initialPlayers || mockPlayers);
+  const [loading, setLoading] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+
+  const refreshLeaderboard = useCallback(async () => {
+    setLoading(true);
+    // Simulate refresh - in production this would fetch from database
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Add slight randomness to scores for demo purposes
+    const updatedPlayers = (initialPlayers || mockPlayers).map(player => ({
+      ...player,
+      // Small random variation for demo
+      pvpScore: player.pvpScore + Math.floor(Math.random() * 10) - 5,
+    }));
+    
+    setPlayers(updatedPlayers);
+    setLastUpdated(new Date());
+    setLoading(false);
+    console.log('[Leaderboard] Refreshed at', new Date().toLocaleTimeString());
+  }, [initialPlayers]);
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    
+    const interval = setInterval(refreshLeaderboard, REFRESH_INTERVAL_MS);
+    return () => clearInterval(interval);
+  }, [autoRefresh, refreshLeaderboard]);
+
+  const sortedPlayers = [...players]
+    .sort((a, b) => calculateOverallRank(b) - calculateOverallRank(a))
+    .slice(0, limit);
 
   return (
     <div className="glass-card overflow-hidden">
-      <div className="gradient-primary p-4">
-        <h2 className="text-sm font-bold text-primary-foreground text-center">⚔️ LEADERBOARD ⚔️</h2>
+      <div className="gradient-primary p-4 flex items-center justify-between">
+        <h2 className="text-sm font-bold text-primary-foreground">⚔️ TOP {limit} LEADERBOARD ⚔️</h2>
+        <div className="flex items-center gap-2">
+          {autoRefresh && (
+            <span className="text-xs text-primary-foreground/70">
+              {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+          <button
+            onClick={refreshLeaderboard}
+            disabled={loading}
+            className="p-1.5 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors disabled:opacity-50"
+            title="Refresh leaderboard"
+          >
+            {loading ? (
+              <Loader2 className="w-4 h-4 text-primary-foreground animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4 text-primary-foreground" />
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-7 gap-2 p-4 bg-muted/50 text-sm font-semibold text-muted-foreground border-b border-border">
@@ -59,6 +114,15 @@ export function Leaderboard({ players }: LeaderboardProps) {
           <span className="text-sm font-bold text-primary text-glow">{calculateOverallRank(player)}</span>
         </div>
       ))}
+      
+      {autoRefresh && (
+        <div className="p-2 text-center text-xs text-muted-foreground bg-muted/20">
+          <span className="flex items-center justify-center gap-1">
+            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+            Auto-refreshing every 5 minutes
+          </span>
+        </div>
+      )}
     </div>
   );
 }

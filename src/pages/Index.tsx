@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { PlayerCard } from "@/components/PlayerCard";
 import { EventCard } from "@/components/EventCard";
@@ -7,10 +8,12 @@ import { TeamStats } from "@/components/TeamStats";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { DiscordBanner } from "@/components/DiscordBanner";
+import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
+import { HowToJoin } from "@/components/HowToJoin";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
-import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw } from "lucide-react";
+import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight } from "lucide-react";
 
 // Official Creators with channel IDs
 const liveCreators = [
@@ -198,6 +201,9 @@ const Index = () => {
           </div>
         </section>
 
+        {/* How to Join Section */}
+        <HowToJoin />
+
         {/* Embedded Wiki Section */}
         <section id="wiki">
           <EmbeddedWiki />
@@ -208,7 +214,7 @@ const Index = () => {
           {/* Left Column - Leaderboard */}
           <div className="lg:col-span-2 space-y-6">
             <section id="players">
-              <Leaderboard players={players} />
+              <Leaderboard limit={10} autoRefresh={true} />
             </section>
 
             <div>
@@ -223,16 +229,25 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Right Column - Teams & Events */}
+          {/* Right Column - Teams, Events & Discord */}
           <div className="space-y-6">
+            {/* Discord Widget */}
+            <DiscordWidget />
+
             <section id="teams">
               <TeamStats />
             </section>
 
             <section id="events">
               <div className="glass-card overflow-hidden">
-                <div className="gradient-accent p-4">
-                  <h2 className="text-sm font-bold text-foreground text-center">📅 EVENTS</h2>
+                <div className="gradient-accent p-4 flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-foreground">📅 EVENTS</h2>
+                  <Link 
+                    to="/events" 
+                    className="text-xs text-primary hover:underline flex items-center gap-1"
+                  >
+                    View All <ChevronRight className="w-3 h-3" />
+                  </Link>
                 </div>
                 <div className="p-4 space-y-4">
                   {liveEvents.length > 0 && (
