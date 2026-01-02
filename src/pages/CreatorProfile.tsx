@@ -1,7 +1,7 @@
 import { useParams, Navigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
-import { useYouTubeStats, CREATOR_CHANNEL_IDS } from "@/hooks/useYouTubeStats";
+import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useMemo } from "react";
 import { Youtube, Twitter, Instagram, ExternalLink } from "lucide-react";
 import { backgroundImages } from "@/data/mockData";
@@ -72,14 +72,10 @@ export default function CreatorProfile() {
   );
   const { channels, loading } = useYouTubeStats(channelIds);
   
-  // Find channel data by matching normalized name
+  // Find channel data using improved matching
   const channelData = useMemo(() => {
     if (!creator) return undefined;
-    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return channels.find(c => {
-      const normalizedTitle = c.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return c.channelId === creator.channelId || normalizedTitle.includes(normalizedName) || normalizedName.includes(normalizedTitle);
-    });
+    return findChannelByName(channels, creator.name);
   }, [channels, creator]);
 
   if (!creator) {

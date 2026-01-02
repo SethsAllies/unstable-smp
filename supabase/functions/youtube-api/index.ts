@@ -27,80 +27,41 @@ serve(async (req) => {
     if (action === 'getChannelInfo' && channelIds?.length > 0) {
       const allChannels: any[] = [];
       
-      // YouTube handles for the creators (fallback if ID doesn't work)
-      const handleMap: Record<string, string> = {
-        'spokeishere': '@Spokeishere',
-        'parrotx2': '@ParrotX2',
-        'wemmbu': '@wemmbumc',
-        'flamefrags': '@FlameFragsMC',
-        'seth': '@sethsallies',
-      };
+      // YouTube handles for all creators - use these directly for reliable fetching
+      const creatorHandles = [
+        { handle: 'Spokeishere', name: 'Spoke' },
+        { handle: 'ParrotX2', name: 'Parrot' },
+        { handle: 'wemmbumc', name: 'Wemmbu' },
+        { handle: 'FlameFragsMC', name: 'FlameFrags' },
+        { handle: 'sethsallies', name: 'Seth' },
+      ];
 
-      // First try fetching by channel IDs
-      const channelIdsStr = channelIds.join(',');
-      const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelIdsStr}&key=${youtubeApiKey}`;
-      
-      console.log(`Fetching channel info for IDs: ${channelIdsStr}`);
-      
-      const response = await fetch(url);
-      const data = await response.json();
-      
-      if (data.error) {
-        console.error('YouTube API error:', JSON.stringify(data.error));
-        throw new Error(data.error.message);
-      }
-
-      if (data.items) {
-        data.items.forEach((item: any) => {
-          allChannels.push({
-            channelId: item.id,
-            title: item.snippet.title,
-            description: item.snippet.description,
-            profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
-            subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
-            subscriberCountRaw: item.statistics.subscriberCount,
-            viewCount: item.statistics.viewCount,
-            videoCount: item.statistics.videoCount,
-          });
-        });
-      }
-
-      // For any channel IDs that didn't return results, try fetching by handle
-      const foundIds = new Set(allChannels.map(c => c.channelId));
-      for (const channelId of channelIds) {
-        if (!foundIds.has(channelId)) {
-          // Try to find handle for this channel ID from our mapping
-          for (const [key, handle] of Object.entries(handleMap)) {
-            const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle=${handle.replace('@', '')}&key=${youtubeApiKey}`;
-            console.log(`Trying handle fallback for ${handle}`);
-            
-            try {
-              const handleResponse = await fetch(handleUrl);
-              const handleData = await handleResponse.json();
-              
-              if (handleData.items && handleData.items.length > 0) {
-                const item = handleData.items[0];
-                // Only add if not already in results
-                if (!foundIds.has(item.id)) {
-                  allChannels.push({
-                    channelId: item.id,
-                    title: item.snippet.title,
-                    description: item.snippet.description,
-                    profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
-                    subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
-                    subscriberCountRaw: item.statistics.subscriberCount,
-                    viewCount: item.statistics.viewCount,
-                    videoCount: item.statistics.videoCount,
-                  });
-                  foundIds.add(item.id);
-                  console.log(`Successfully fetched ${item.snippet.title} via handle ${handle}`);
-                }
-              }
-            } catch (e) {
-              console.log(`Handle fallback failed for ${handle}`);
-            }
+      // Fetch all channels by handle for guaranteed accuracy
+      for (const creator of creatorHandles) {
+        const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle=${creator.handle}&key=${youtubeApiKey}`;
+        console.log(`Fetching ${creator.name} via handle @${creator.handle}`);
+        
+        try {
+          const handleResponse = await fetch(handleUrl);
+          const handleData = await handleResponse.json();
+          
+          if (handleData.items && handleData.items.length > 0) {
+            const item = handleData.items[0];
+            allChannels.push({
+              channelId: item.id,
+              title: item.snippet.title,
+              customTitle: creator.name, // Our known name for matching
+              description: item.snippet.description,
+              profileImage: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url,
+              subscriberCount: formatSubscriberCount(item.statistics.subscriberCount),
+              subscriberCountRaw: item.statistics.subscriberCount,
+              viewCount: item.statistics.viewCount,
+              videoCount: item.statistics.videoCount,
+            });
+            console.log(`Successfully fetched ${item.snippet.title} (${item.id})`);
           }
-          break; // Only do handle fallback once
+        } catch (e) {
+          console.error(`Failed to fetch ${creator.name}:`, e);
         }
       }
 
@@ -112,26 +73,51 @@ serve(async (req) => {
     }
 
     if (action === 'getLatestVideos' && channelIds?.length > 0) {
-      // Fetch latest videos from channels
+      // Fetch latest videos from all creators by handle for reliability
       const allVideos: any[] = [];
       
-      for (const channelId of channelIds) {
-        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&maxResults=3&order=date&type=video&key=${youtubeApiKey}`;
+      const creatorHandles = [
+        { handle: 'Spokeishere', name: 'Spoke' },
+        { handle: 'ParrotX2', name: 'Parrot' },
+        { handle: 'wemmbumc', name: 'Wemmbu' },
+        { handle: 'FlameFragsMC', name: 'FlameFrags' },
+        { handle: 'sethsallies', name: 'Seth' },
+      ];
+      
+      for (const creator of creatorHandles) {
+        // First get actual channel ID from handle
+        const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
         
-        const searchResponse = await fetch(searchUrl);
-        const searchData = await searchResponse.json();
-        
-        if (searchData.items) {
-          const videos = searchData.items.map((item: any) => ({
-            videoId: item.id.videoId,
-            title: item.snippet.title,
-            thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
-            channelId: item.snippet.channelId,
-            channelName: item.snippet.channelTitle,
-            publishedAt: item.snippet.publishedAt,
-            description: item.snippet.description,
-          }));
-          allVideos.push(...videos);
+        try {
+          const handleResponse = await fetch(handleUrl);
+          const handleData = await handleResponse.json();
+          
+          if (handleData.items && handleData.items.length > 0) {
+            const actualChannelId = handleData.items[0].id;
+            
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&maxResults=2&order=date&type=video&key=${youtubeApiKey}`;
+            
+            const searchResponse = await fetch(searchUrl);
+            const searchData = await searchResponse.json();
+            
+            if (searchData.items) {
+              const videos = searchData.items.map((item: any) => ({
+                videoId: item.id.videoId,
+                title: item.snippet.title,
+                // Use maxresdefault for highest quality thumbnails
+                thumbnail: `https://i.ytimg.com/vi/${item.id.videoId}/maxresdefault.jpg`,
+                thumbnailFallback: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+                channelId: item.snippet.channelId,
+                channelName: item.snippet.channelTitle,
+                publishedAt: item.snippet.publishedAt,
+                description: item.snippet.description,
+              }));
+              allVideos.push(...videos);
+              console.log(`Fetched ${videos.length} videos from ${creator.name}`);
+            }
+          }
+        } catch (e) {
+          console.error(`Failed to fetch videos for ${creator.name}:`, e);
         }
       }
 
@@ -156,7 +142,7 @@ serve(async (req) => {
       // Sort by publish date
       allVideos.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 
-      console.log(`Successfully fetched ${allVideos.length} videos`);
+      console.log(`Successfully fetched ${allVideos.length} videos total`);
 
       return new Response(JSON.stringify({ videos: allVideos.slice(0, 10) }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

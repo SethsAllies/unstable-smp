@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
-import { useYouTubeStats, CREATOR_CHANNEL_IDS } from "@/hooks/useYouTubeStats";
+import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { backgroundImages } from "@/data/mockData";
 import { Loader2 } from "lucide-react";
 
@@ -59,22 +59,9 @@ export default function Creators() {
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, loading, error } = useYouTubeStats(channelIds);
 
-  const channelMap = useMemo(() => {
-    const map: Record<string, typeof channels[0]> = {};
-    channels.forEach(channel => {
-      map[channel.channelId] = channel;
-      // Also map by normalized title for handle-fetched channels
-      const normalizedTitle = channel.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-      map[normalizedTitle] = channel;
-    });
-    return map;
-  }, [channels]);
-
-  // Helper to find channel data for a creator
+  // Helper to find channel data using improved matching
   const getChannelData = (creator: { name: string; channelId: string }) => {
-    if (channelMap[creator.channelId]) return channelMap[creator.channelId];
-    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return channelMap[normalizedName];
+    return findChannelByName(channels, creator.name);
   };
 
   const officialCreators = allCreators.filter(c => c.isOfficial);
