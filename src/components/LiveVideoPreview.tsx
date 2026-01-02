@@ -8,12 +8,24 @@ interface LiveVideoPreviewProps {
 
 export function LiveVideoPreview({ video }: LiveVideoPreviewProps) {
   const [showEmbed, setShowEmbed] = useState(false);
+  const [imgError, setImgError] = useState(false);
   
   const formattedDate = new Date(video.publishedAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   });
+
+  // Use maxresdefault first, fallback to hqdefault, then to API thumbnail
+  const getThumbnailUrl = () => {
+    if (imgError && video.thumbnailFallback) {
+      return video.thumbnailFallback;
+    }
+    if (imgError) {
+      return `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+    }
+    return video.thumbnail || `https://i.ytimg.com/vi/${video.videoId}/maxresdefault.jpg`;
+  };
 
   return (
     <div className="glass-card-hover overflow-hidden group">
@@ -28,9 +40,10 @@ export function LiveVideoPreview({ video }: LiveVideoPreviewProps) {
         ) : (
           <>
             <img
-              src={video.thumbnail}
+              src={getThumbnailUrl()}
               alt={video.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onError={() => setImgError(true)}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
             <button
@@ -48,6 +61,10 @@ export function LiveVideoPreview({ video }: LiveVideoPreviewProps) {
                 {video.viewCount}
               </div>
             )}
+            {/* Channel name badge */}
+            <div className="absolute top-2 left-2 px-2 py-1 bg-primary/80 backdrop-blur-sm rounded text-xs font-medium">
+              {video.channelName}
+            </div>
           </>
         )}
       </div>

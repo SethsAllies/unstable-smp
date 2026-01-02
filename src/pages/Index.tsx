@@ -8,9 +8,9 @@ import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { DiscordBanner } from "@/components/DiscordBanner";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
-import { useYouTubeStats, CREATOR_CHANNEL_IDS } from "@/hooks/useYouTubeStats";
+import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
-import { Users, Calendar, Zap, Trophy, Loader2 } from "lucide-react";
+import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw } from "lucide-react";
 
 // Official Creators with channel IDs
 const liveCreators = [
@@ -67,30 +67,13 @@ const Index = () => {
   const upcomingEvents = events.filter((e) => e.status === "Upcoming");
   const completedEvents = events.filter((e) => e.status === "Completed");
 
-  // Fetch live YouTube stats (include Seth's channel)
+  // Fetch live YouTube stats with auto-refresh
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
-  const { channels, videos, loading, error } = useYouTubeStats(channelIds);
+  const { channels, videos, loading, error, refetch, lastUpdated } = useYouTubeStats(channelIds);
 
-  // Create a map for quick channel lookup by title (since handle lookup returns different IDs)
-  const channelMap = useMemo(() => {
-    const map: Record<string, typeof channels[0]> = {};
-    channels.forEach(channel => {
-      // Map by channelId for direct matches
-      map[channel.channelId] = channel;
-      // Also map by normalized title for handle-fetched channels
-      const normalizedTitle = channel.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-      map[normalizedTitle] = channel;
-    });
-    return map;
-  }, [channels]);
-
-  // Helper to find channel data for a creator
+  // Helper to find channel data for a creator using improved matching
   const getChannelData = (creator: { name: string; channelId: string }) => {
-    // Try direct ID match first
-    if (channelMap[creator.channelId]) return channelMap[creator.channelId];
-    // Try normalized name match
-    const normalizedName = creator.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return channelMap[normalizedName];
+    return findChannelByName(channels, creator.name);
   };
 
   return (
@@ -135,14 +118,31 @@ const Index = () => {
 
         {/* Creators Section with Live Stats */}
         <section id="creators" className="mb-12">
-          <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
-            OFFICIAL CREATORS
-            {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-            {!loading && !error && (
-              <span className="text-xs font-normal text-primary ml-2">● LIVE STATS</span>
-            )}
-          </h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+              <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
+              OFFICIAL CREATORS
+              {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+              {!loading && !error && (
+                <span className="text-xs font-normal text-primary ml-2">● LIVE STATS</span>
+              )}
+            </h2>
+            <div className="flex items-center gap-2">
+              {lastUpdated && (
+                <span className="text-xs text-muted-foreground">
+                  Updated {lastUpdated.toLocaleTimeString()}
+                </span>
+              )}
+              <button
+                onClick={refetch}
+                disabled={loading}
+                className="p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors disabled:opacity-50"
+                title="Refresh stats"
+              >
+                <RefreshCw className={`w-4 h-4 text-muted-foreground ${loading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
           {error && (
             <p className="text-sm text-destructive mb-4">Failed to load live stats: {error}</p>
           )}
