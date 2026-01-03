@@ -149,6 +149,90 @@ serve(async (req) => {
       });
     }
 
+    if (action === 'getLiveStreams') {
+      // Check for live streams from all creators
+      const liveStreams: any[] = [];
+      
+      const creatorHandles = [
+        { handle: 'Spokeishere', name: 'Spoke' },
+        { handle: 'ParrotX2', name: 'Parrot' },
+        { handle: 'wemmbumc', name: 'Wemmbu' },
+        { handle: 'FlameFragsMC', name: 'FlameFrags' },
+        { handle: 'sethsallies', name: 'Seth' },
+      ];
+      
+      for (const creator of creatorHandles) {
+        try {
+          // Get channel ID from handle
+          const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
+          const handleResponse = await fetch(handleUrl);
+          const handleData = await handleResponse.json();
+          
+          if (handleData.items && handleData.items.length > 0) {
+            const actualChannelId = handleData.items[0].id;
+            const channelSnippet = handleData.items[0].snippet;
+            
+            // Search for live broadcasts
+            const liveUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&eventType=live&type=video&key=${youtubeApiKey}`;
+            const liveResponse = await fetch(liveUrl);
+            const liveData = await liveResponse.json();
+            
+            if (liveData.items && liveData.items.length > 0) {
+              for (const item of liveData.items) {
+                liveStreams.push({
+                  videoId: item.id.videoId,
+                  title: item.snippet.title,
+                  thumbnail: `https://i.ytimg.com/vi/${item.id.videoId}/maxresdefault.jpg`,
+                  thumbnailFallback: item.snippet.thumbnails?.high?.url,
+                  channelId: actualChannelId,
+                  channelName: channelSnippet.title,
+                  creatorName: creator.name,
+                  profileImage: channelSnippet.thumbnails?.high?.url || channelSnippet.thumbnails?.default?.url,
+                  description: item.snippet.description,
+                  isLive: true,
+                  startedAt: item.snippet.publishedAt,
+                });
+                console.log(`Found live stream from ${creator.name}: ${item.snippet.title}`);
+              }
+            }
+            
+            // Also check for upcoming streams
+            const upcomingUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&eventType=upcoming&type=video&key=${youtubeApiKey}`;
+            const upcomingResponse = await fetch(upcomingUrl);
+            const upcomingData = await upcomingResponse.json();
+            
+            if (upcomingData.items && upcomingData.items.length > 0) {
+              for (const item of upcomingData.items) {
+                liveStreams.push({
+                  videoId: item.id.videoId,
+                  title: item.snippet.title,
+                  thumbnail: `https://i.ytimg.com/vi/${item.id.videoId}/maxresdefault.jpg`,
+                  thumbnailFallback: item.snippet.thumbnails?.high?.url,
+                  channelId: actualChannelId,
+                  channelName: channelSnippet.title,
+                  creatorName: creator.name,
+                  profileImage: channelSnippet.thumbnails?.high?.url || channelSnippet.thumbnails?.default?.url,
+                  description: item.snippet.description,
+                  isLive: false,
+                  isUpcoming: true,
+                  scheduledStart: item.snippet.publishedAt,
+                });
+                console.log(`Found upcoming stream from ${creator.name}: ${item.snippet.title}`);
+              }
+            }
+          }
+        } catch (e) {
+          console.error(`Failed to check live streams for ${creator.name}:`, e);
+        }
+      }
+
+      console.log(`Found ${liveStreams.length} live/upcoming streams`);
+
+      return new Response(JSON.stringify({ streams: liveStreams }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     return new Response(JSON.stringify({ error: 'Invalid action or missing parameters' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
