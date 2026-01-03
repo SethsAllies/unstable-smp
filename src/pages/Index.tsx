@@ -7,6 +7,7 @@ import { Leaderboard } from "@/components/Leaderboard";
 import { TeamStats } from "@/components/TeamStats";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
+import { LiveStreamsSection } from "@/components/LiveStreamsSection";
 import { DiscordBanner } from "@/components/DiscordBanner";
 import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
@@ -189,6 +190,9 @@ const Index = () => {
             />
           </div>
         </section>
+
+        {/* Live Streams Section */}
+        <LiveStreamsSection />
 
         {/* Latest Videos with Live Data */}
         <section className="mb-12">
