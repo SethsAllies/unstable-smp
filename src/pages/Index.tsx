@@ -12,6 +12,7 @@ import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
+import { useNotifications } from "@/hooks/useNotifications";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight } from "lucide-react";
 
@@ -74,6 +75,15 @@ const Index = () => {
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, videos, loading, error, refetch, lastUpdated } = useYouTubeStats(channelIds);
 
+  // Notification system for new videos and live streams
+  const { 
+    notifications, 
+    unreadCount, 
+    markAsRead, 
+    markAllAsRead, 
+    clearNotifications 
+  } = useNotifications(videos);
+
   // Helper to find channel data for a creator using improved matching
   const getChannelData = (creator: { name: string; channelId: string }) => {
     return findChannelByName(channels, creator.name);
@@ -94,7 +104,13 @@ const Index = () => {
       <div className="fixed bottom-0 right-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="container mx-auto px-4 py-6 relative z-10">
-        <Header />
+        <Header 
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          onClearNotifications={clearNotifications}
+        />
 
         {/* Discord Banner */}
         <section className="mb-12">

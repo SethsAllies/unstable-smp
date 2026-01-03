@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { NotificationBell } from "./NotificationBell";
+import { Notification } from "@/hooks/useNotifications";
 
 const navItems = [
   { label: "HOME", href: "/" },
@@ -10,7 +12,21 @@ const navItems = [
   { label: "WIKI", href: "/#wiki" },
 ];
 
-export function Header() {
+interface HeaderProps {
+  notifications?: Notification[];
+  unreadCount?: number;
+  onMarkAsRead?: (id: string) => void;
+  onMarkAllAsRead?: () => void;
+  onClearNotifications?: () => void;
+}
+
+export function Header({
+  notifications = [],
+  unreadCount = 0,
+  onMarkAsRead = () => {},
+  onMarkAllAsRead = () => {},
+  onClearNotifications = () => {}
+}: HeaderProps) {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
@@ -157,9 +173,18 @@ export function Header() {
         <span className="text-sm text-muted-foreground">
           Updated: {new Date().toLocaleTimeString()}
         </span>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Players:</span>
-          <span className="text-sm font-bold text-accent">10</span>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Players:</span>
+            <span className="text-sm font-bold text-accent">10</span>
+          </div>
+          <NotificationBell
+            notifications={notifications}
+            unreadCount={unreadCount}
+            onMarkAsRead={onMarkAsRead}
+            onMarkAllAsRead={onMarkAllAsRead}
+            onClear={onClearNotifications}
+          />
         </div>
       </div>
     </header>
