@@ -12,6 +12,8 @@ import { DiscordBanner } from "@/components/DiscordBanner";
 import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
+import { NewsletterSubscription } from "@/components/NewsletterSubscription";
+import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
@@ -112,6 +114,9 @@ const Index = () => {
           onMarkAllAsRead={markAllAsRead}
           onClearNotifications={clearNotifications}
         />
+
+        {/* Push Notification Banner */}
+        <PushNotificationBanner />
 
         {/* Discord Banner */}
         <section className="mb-12">
@@ -251,6 +256,9 @@ const Index = () => {
 
           {/* Right Column - Teams, Events & Discord */}
           <div className="space-y-6">
+            {/* Newsletter Subscription */}
+            <NewsletterSubscription />
+
             {/* Discord Widget */}
             <DiscordWidget />
 
