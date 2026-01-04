@@ -6,6 +6,73 @@
 
 @layer base {
   :root {
+    /* Light theme */
+    --background: 60 20% 96%;
+    --foreground: 240 15% 15%;
+
+    /* Card */
+    --card: 0 0% 100%;
+    --card-foreground: 240 15% 15%;
+
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 15% 15%;
+
+    /* Primary - Vibrant green (Minecraft emerald) */
+    --primary: 140 70% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary - Deep purple */
+    --secondary: 280 60% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* Muted */
+    --muted: 60 10% 90%;
+    --muted-foreground: 240 10% 45%;
+
+    /* Accent - Orange/gold */
+    --accent: 35 100% 50%;
+    --accent-foreground: 240 15% 8%;
+
+    /* Destructive - Red */
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Borders */
+    --border: 240 10% 85%;
+    --input: 240 10% 90%;
+    --ring: 140 70% 40%;
+
+    /* Modern rounded corners */
+    --radius: 1rem;
+
+    /* Tier colors */
+    --tier-bronze: 25 60% 45%;
+    --tier-silver: 220 10% 70%;
+    --tier-gold: 45 100% 55%;
+    --tier-diamond: 185 80% 55%;
+
+    /* Neon colors */
+    --neon-pink: 320 100% 60%;
+    --neon-blue: 200 100% 55%;
+    --pixel-shadow: 240 15% 85%;
+
+    /* Gradient colors */
+    --gradient-start: 280 60% 45%;
+    --gradient-end: 140 70% 50%;
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 15% 15%;
+    --sidebar-primary: 140 70% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 280 60% 45%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 240 10% 85%;
+    --sidebar-ring: 140 70% 40%;
+  }
+
+  .dark {
     /* Dark gaming background */
     --background: 240 15% 6%;
     --foreground: 60 100% 95%;
@@ -42,9 +109,6 @@
     --border: 240 10% 20%;
     --input: 240 10% 15%;
     --ring: 140 70% 50%;
-
-    /* Modern rounded corners */
-    --radius: 1rem;
 
     /* Tier colors */
     --tier-bronze: 25 60% 45%;
