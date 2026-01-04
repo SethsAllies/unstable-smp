@@ -178,7 +178,21 @@ serve(async (req) => {
             const liveData = await liveResponse.json();
             
             if (liveData.items && liveData.items.length > 0) {
+              // Get live streaming details for viewer counts
+              const liveVideoIds = liveData.items.map((item: any) => item.id.videoId).join(',');
+              const liveDetailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${liveVideoIds}&key=${youtubeApiKey}`;
+              const liveDetailsResponse = await fetch(liveDetailsUrl);
+              const liveDetailsData = await liveDetailsResponse.json();
+              
+              const viewerCounts: Record<string, string> = {};
+              liveDetailsData.items?.forEach((item: any) => {
+                if (item.liveStreamingDetails?.concurrentViewers) {
+                  viewerCounts[item.id] = item.liveStreamingDetails.concurrentViewers;
+                }
+              });
+              
               for (const item of liveData.items) {
+                const viewerCount = viewerCounts[item.id.videoId];
                 liveStreams.push({
                   videoId: item.id.videoId,
                   title: item.snippet.title,
@@ -191,8 +205,9 @@ serve(async (req) => {
                   description: item.snippet.description,
                   isLive: true,
                   startedAt: item.snippet.publishedAt,
+                  concurrentViewers: viewerCount || null,
                 });
-                console.log(`Found live stream from ${creator.name}: ${item.snippet.title}`);
+                console.log(`Found live stream from ${creator.name}: ${item.snippet.title} (${viewerCount || 'unknown'} viewers)`);
               }
             }
             

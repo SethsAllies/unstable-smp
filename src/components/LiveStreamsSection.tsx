@@ -17,9 +17,20 @@ interface LiveStream {
   isUpcoming?: boolean;
   startedAt?: string;
   scheduledStart?: string;
+  concurrentViewers?: string;
 }
 
 const REFRESH_INTERVAL_MS = 60 * 1000; // Check every minute for live streams
+
+function formatViewerCount(count: string): string {
+  const num = parseInt(count);
+  if (num >= 1000000) {
+    return `${(num / 1000000).toFixed(1)}M`;
+  } else if (num >= 1000) {
+    return `${(num / 1000).toFixed(1)}K`;
+  }
+  return count;
+}
 
 export function LiveStreamsSection() {
   const [streams, setStreams] = useState<LiveStream[]>([]);
@@ -206,11 +217,20 @@ function LiveStreamCard({ stream }: { stream: LiveStream }) {
             <p className="text-sm text-muted-foreground mt-1">
               {stream.creatorName}
             </p>
-            {stream.isLive && stream.startedAt && (
-              <p className="text-xs text-destructive mt-1 flex items-center gap-1">
-                <Users className="w-3 h-3" />
-                Started {formatDistanceToNow(new Date(stream.startedAt), { addSuffix: true })}
-              </p>
+            {stream.isLive && (
+              <div className="flex items-center gap-2 mt-1">
+                {stream.concurrentViewers && (
+                  <span className="text-xs text-destructive flex items-center gap-1 font-medium">
+                    <Users className="w-3 h-3" />
+                    {formatViewerCount(stream.concurrentViewers)} watching
+                  </span>
+                )}
+                {stream.startedAt && (
+                  <span className="text-xs text-muted-foreground">
+                    • Started {formatDistanceToNow(new Date(stream.startedAt), { addSuffix: true })}
+                  </span>
+                )}
+              </div>
             )}
             {stream.isUpcoming && stream.scheduledStart && (
               <p className="text-xs text-muted-foreground mt-1">
