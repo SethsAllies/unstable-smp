@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { NotificationBell } from "./NotificationBell";
+import { ThemeToggle } from "./ThemeToggle";
 import { Notification } from "@/hooks/useNotifications";
 
 const navItems = [
@@ -178,6 +179,7 @@ export function Header({
             <span className="text-sm text-muted-foreground">Players:</span>
             <span className="text-sm font-bold text-accent">10</span>
           </div>
+          <ThemeToggle />
           <NotificationBell
             notifications={notifications}
             unreadCount={unreadCount}
