@@ -8,6 +8,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Valid actions for this API
+const validActions = ['getChannelInfo', 'getLatestVideos', 'getLiveStreams'];
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -15,16 +18,79 @@ serve(async (req) => {
   }
 
   try {
-    const { channelIds, action } = await req.json();
+    // Parse JSON with error handling
+    let body: { channelIds?: unknown; action?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      console.error('Invalid JSON in request body');
+      return new Response(
+        JSON.stringify({ error: 'Invalid JSON in request body' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { channelIds, action } = body;
+
+    // Validate action parameter
+    if (!action || typeof action !== 'string') {
+      console.error('Missing or invalid action parameter');
+      return new Response(
+        JSON.stringify({ error: 'Missing or invalid action parameter' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!validActions.includes(action)) {
+      console.error(`Invalid action: ${action}`);
+      return new Response(
+        JSON.stringify({ error: `Invalid action. Must be one of: ${validActions.join(', ')}` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate channelIds parameter if provided
+    if (channelIds !== undefined) {
+      if (!Array.isArray(channelIds)) {
+        console.error('channelIds must be an array');
+        return new Response(
+          JSON.stringify({ error: 'channelIds must be an array' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (channelIds.length > 50) {
+        console.error(`Too many channelIds: ${channelIds.length}`);
+        return new Response(
+          JSON.stringify({ error: 'Maximum 50 channels allowed per request' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Validate each channel ID is a non-empty string with reasonable length
+      const invalidChannelId = channelIds.find(
+        (id) => typeof id !== 'string' || id.length === 0 || id.length > 100
+      );
+      if (invalidChannelId !== undefined) {
+        console.error('Invalid channel ID format detected');
+        return new Response(
+          JSON.stringify({ error: 'Invalid channel ID format: each must be a non-empty string under 100 characters' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
     
-    console.log(`YouTube API request - Action: ${action}, Channels: ${channelIds?.length || 0}`);
+    console.log(`YouTube API request - Action: ${action}, Channels: ${Array.isArray(channelIds) ? channelIds.length : 0}`);
 
     if (!youtubeApiKey) {
       console.error('YouTube API key not configured');
-      throw new Error('YouTube API key not configured');
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    if (action === 'getChannelInfo' && channelIds?.length > 0) {
+    if (action === 'getChannelInfo' && Array.isArray(channelIds) && channelIds.length > 0) {
       const allChannels: any[] = [];
       
       // YouTube handles for all creators - use these directly for reliable fetching
@@ -72,7 +138,7 @@ serve(async (req) => {
       });
     }
 
-    if (action === 'getLatestVideos' && channelIds?.length > 0) {
+    if (action === 'getLatestVideos' && Array.isArray(channelIds) && channelIds.length > 0) {
       // Fetch latest videos from all creators by handle for reliability
       const allVideos: any[] = [];
       
