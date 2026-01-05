@@ -1,4 +1,5 @@
-import { Youtube, Twitter, Instagram, Eye, Users, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { Youtube, Twitter, Instagram, Eye, Users, Loader2, User } from "lucide-react";
 import { YouTubeChannel } from "@/hooks/useYouTubeStats";
 
 interface LiveCreatorCardProps {
@@ -24,27 +25,54 @@ export function LiveCreatorCard({
   channelData,
   loading,
 }: LiveCreatorCardProps) {
-  const profileImage = channelData?.profileImage || `https://yt3.googleusercontent.com/${channelId}`;
+  const [imageError, setImageError] = useState(false);
+  
+  // Use channelData profileImage, fallback to a placeholder
+  const profileImage = channelData?.profileImage;
   const subscribers = channelData?.subscriberCount || "Loading...";
   const totalViews = channelData?.viewCount 
     ? formatLargeNumber(channelData.viewCount) 
     : "Loading...";
 
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  const renderAvatar = () => {
+    if (loading) {
+      return (
+        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      );
+    }
+    
+    if (imageError || !profileImage) {
+      // Fallback to initials avatar
+      return (
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center ring-2 ring-primary/50 group-hover:ring-primary transition-all">
+          <span className="text-xl font-bold text-white">
+            {name.charAt(0).toUpperCase()}
+          </span>
+        </div>
+      );
+    }
+    
+    return (
+      <img
+        src={profileImage}
+        alt={name}
+        className="w-16 h-16 rounded-full object-cover ring-2 ring-primary/50 group-hover:ring-primary transition-all"
+        onError={handleImageError}
+      />
+    );
+  };
+
   return (
     <div className="glass-card-hover p-6 group">
       <div className="flex items-center gap-4">
         <div className="relative">
-          {loading ? (
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <img
-              src={profileImage}
-              alt={name}
-              className="w-16 h-16 rounded-full object-cover ring-2 ring-primary/50 group-hover:ring-primary transition-all"
-            />
-          )}
+          {renderAvatar()}
           <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
             <span className="text-xs">✓</span>
           </div>
