@@ -21,7 +21,7 @@ export function NewsletterSubscription() {
     setLoading(true);
 
     try {
-      // Using type assertion as types may not be regenerated yet after migration
+      // Insert into database
       const { error } = await (supabase as any)
         .from('newsletter_subscribers')
         .insert({ email: email.toLowerCase().trim() });
@@ -34,8 +34,18 @@ export function NewsletterSubscription() {
           throw error;
         }
       } else {
+        // Send confirmation email
+        try {
+          await supabase.functions.invoke('send-newsletter-confirmation', {
+            body: { email: email.toLowerCase().trim() }
+          });
+        } catch (emailErr) {
+          console.error('Failed to send confirmation email:', emailErr);
+          // Don't fail the subscription if email fails
+        }
+        
         setSubscribed(true);
-        toast.success('Successfully subscribed to the newsletter!');
+        toast.success('Successfully subscribed! Check your email for confirmation.');
       }
     } catch (err) {
       console.error('Newsletter subscription error:', err);
