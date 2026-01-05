@@ -111,6 +111,12 @@ serve(async (req) => {
           const handleResponse = await fetch(handleUrl);
           const handleData = await handleResponse.json();
           
+          // Log API errors
+          if (handleData.error) {
+            console.error(`YouTube API error for ${creator.name}:`, JSON.stringify(handleData.error));
+            continue;
+          }
+          
           if (handleData.items && handleData.items.length > 0) {
             const item = handleData.items[0];
             allChannels.push({
@@ -125,6 +131,8 @@ serve(async (req) => {
               videoCount: item.statistics.videoCount,
             });
             console.log(`Successfully fetched ${item.snippet.title} (${item.id})`);
+          } else {
+            console.warn(`No channel found for ${creator.name} (@${creator.handle})`);
           }
         } catch (e) {
           console.error(`Failed to fetch ${creator.name}:`, e);
