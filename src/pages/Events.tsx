@@ -1,7 +1,20 @@
 import { Header } from "@/components/Header";
-import { EventCard } from "@/components/EventCard";
-import { events, backgroundImages } from "@/data/mockData";
-import { Calendar, Zap, Trophy, Clock, Users, Gift, ChevronRight } from "lucide-react";
+import { useEvents, SMPEvent } from "@/hooks/useEvents";
+import { backgroundImages } from "@/data/mockData";
+import { 
+  Calendar, 
+  Zap, 
+  Trophy, 
+  Clock, 
+  Users, 
+  Gift, 
+  ChevronRight, 
+  ExternalLink,
+  Loader2,
+  RefreshCw,
+  Youtube
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const typeColors = {
   PvP: "bg-destructive/20 text-destructive border-destructive/30",
@@ -30,10 +43,98 @@ function getTimeUntil(dateStr: string): string {
   return `${hours}h`;
 }
 
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', { 
+    month: 'short', 
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
+
+interface EventCardProps {
+  event: SMPEvent;
+  variant: "live" | "upcoming" | "completed";
+}
+
+function EventCard({ event, variant }: EventCardProps) {
+  const borderColor = variant === "live" 
+    ? "border-destructive" 
+    : variant === "upcoming" 
+    ? "border-primary" 
+    : "border-muted";
+
+  return (
+    <div className={`glass-card-hover p-6 border-l-4 ${borderColor} ${variant === "completed" ? "opacity-80 hover:opacity-100 transition-opacity" : ""}`}>
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${statusColors[event.status]}`}>
+              {variant === "live" ? "🔴 LIVE" : variant === "upcoming" ? getTimeUntil(event.date) : "ENDED"}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {formatDate(event.date)}
+            </span>
+            {event.source === "youtube" && (
+              <Youtube className="w-3 h-3 text-destructive" />
+            )}
+          </div>
+          <h3 className="text-lg font-bold text-foreground">{event.name}</h3>
+        </div>
+        <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${typeColors[event.type]}`}>
+          {event.type}
+        </span>
+      </div>
+      
+      <p className="text-muted-foreground mb-4">{event.description}</p>
+      
+      <div className="flex flex-wrap gap-4 text-sm mb-4">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Users className="w-4 h-4" />
+          <span>{event.participants.length} participants</span>
+        </div>
+        <div className="flex items-center gap-2 text-accent">
+          <Gift className="w-4 h-4" />
+          <span>{event.rewards}</span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {event.participants.slice(0, 5).map((participant) => (
+          <span key={participant} className="px-2 py-1 bg-muted/50 rounded text-xs text-foreground">
+            {participant}
+          </span>
+        ))}
+        {event.participants.length > 5 && (
+          <span className="px-2 py-1 bg-muted/50 rounded text-xs text-muted-foreground">
+            +{event.participants.length - 5} more
+          </span>
+        )}
+      </div>
+
+      {variant === "completed" && event.winners.length > 0 && (
+        <div className="mt-4 pt-4 border-t border-border">
+          <p className="text-xs text-muted-foreground mb-1">Winner</p>
+          <p className="text-lg font-bold text-primary">🏆 {event.winners.join(", ")}</p>
+        </div>
+      )}
+
+      {event.videoId && (
+        <a 
+          href={`https://www.youtube.com/watch?v=${event.videoId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
+        >
+          <ExternalLink className="w-4 h-4" />
+          Watch on YouTube
+        </a>
+      )}
+    </div>
+  );
+}
+
 export default function Events() {
-  const liveEvents = events.filter((e) => e.status === "Live");
-  const upcomingEvents = events.filter((e) => e.status === "Upcoming");
-  const completedEvents = events.filter((e) => e.status === "Completed");
+  const { liveEvents, upcomingEvents, completedEvents, loading, error, refetch } = useEvents();
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -49,14 +150,31 @@ export default function Events() {
         <Header />
 
         {/* Page Header */}
-        <div className="mt-8 mb-12 text-center">
+        <div className="mt-8 mb-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4 flex items-center justify-center gap-3">
             <Calendar className="w-8 h-8 text-primary" />
             EVENTS
           </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Track all Unstable SMP events - from epic PvP tournaments to lore-defining moments.
+          <p className="text-muted-foreground max-w-2xl mx-auto mb-4">
+            Track all Unstable SMP events in real-time via YouTube and Fandom Wiki.
           </p>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={refetch}
+            disabled={loading}
+            className="gap-2"
+          >
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            Refresh
+          </Button>
+          {error && (
+            <p className="text-destructive text-sm mt-2">{error}</p>
+          )}
         </div>
 
         {/* Quick Stats */}
@@ -78,6 +196,14 @@ export default function Events() {
           </div>
         </div>
 
+        {/* Loading State */}
+        {loading && liveEvents.length === 0 && upcomingEvents.length === 0 && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className="ml-3 text-muted-foreground">Loading events...</span>
+          </div>
+        )}
+
         {/* Live Events */}
         {liveEvents.length > 0 && (
           <section className="mb-12">
@@ -87,42 +213,7 @@ export default function Events() {
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
               {liveEvents.map((event) => (
-                <div key={event.id} className="glass-card-hover p-6 border-l-4 border-destructive">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${statusColors[event.status]}`}>
-                        🔴 LIVE
-                      </span>
-                      <h3 className="text-lg font-bold text-foreground mt-2">{event.name}</h3>
-                    </div>
-                    <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${typeColors[event.type]}`}>
-                      {event.type}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground mb-4">{event.description}</p>
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Users className="w-4 h-4" />
-                      <span>{event.participants.length} participants</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-accent">
-                      <Gift className="w-4 h-4" />
-                      <span>{event.rewards}</span>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {event.participants.slice(0, 5).map((participant) => (
-                      <span key={participant} className="px-2 py-1 bg-muted/50 rounded text-xs text-foreground">
-                        {participant}
-                      </span>
-                    ))}
-                    {event.participants.length > 5 && (
-                      <span className="px-2 py-1 bg-muted/50 rounded text-xs text-muted-foreground">
-                        +{event.participants.length - 5} more
-                      </span>
-                    )}
-                  </div>
-                </div>
+                <EventCard key={event.id} event={event} variant="live" />
               ))}
             </div>
           </section>
@@ -137,84 +228,42 @@ export default function Events() {
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
               {upcomingEvents.map((event) => (
-                <div key={event.id} className="glass-card-hover p-6 border-l-4 border-primary">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${statusColors[event.status]}`}>
-                          {getTimeUntil(event.date)}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(event.date).toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-bold text-foreground">{event.name}</h3>
-                    </div>
-                    <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${typeColors[event.type]}`}>
-                      {event.type}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground mb-4">{event.description}</p>
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Users className="w-4 h-4" />
-                      <span>{event.participants.length} participants</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-accent">
-                      <Gift className="w-4 h-4" />
-                      <span>{event.rewards}</span>
-                    </div>
-                  </div>
-                </div>
+                <EventCard key={event.id} event={event} variant="upcoming" />
               ))}
             </div>
           </section>
         )}
 
         {/* Completed Events */}
-        <section className="mb-12">
-          <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-            <Trophy className="w-5 h-5 text-accent" />
-            PAST EVENTS
-          </h2>
-          <div className="space-y-4">
-            {completedEvents.map((event) => (
-              <div key={event.id} className="glass-card p-6 opacity-80 hover:opacity-100 transition-opacity">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${typeColors[event.type]}`}>
-                        {event.type}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(event.date).toLocaleDateString('en-US', { 
-                          month: 'short', 
-                          day: 'numeric',
-                          year: 'numeric'
-                        })}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground">{event.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">{event.description}</p>
-                  </div>
-                  <div className="text-right ml-4">
-                    {event.winners.length > 0 && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-1">Winner</p>
-                        <p className="text-lg font-bold text-primary">🏆 {event.winners[0]}</p>
-                      </div>
-                    )}
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground ml-4" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        {completedEvents.length > 0 && (
+          <section className="mb-12">
+            <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
+              <Trophy className="w-5 h-5 text-accent" />
+              PAST EVENTS
+            </h2>
+            <div className="space-y-4">
+              {completedEvents.map((event) => (
+                <EventCard key={event.id} event={event} variant="completed" />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Wiki Attribution */}
+        <div className="text-center text-xs text-muted-foreground mt-8 pb-8">
+          <p>
+            Event data sourced from{" "}
+            <a 
+              href="https://unstable-universe-mc.fandom.com/wiki/Unstable_Universe" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Unstable Universe Wiki
+            </a>
+            {" "}and YouTube creator channels.
+          </p>
+        </div>
       </div>
     </div>
   );
