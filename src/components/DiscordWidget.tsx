@@ -74,17 +74,17 @@ export function DiscordWidget() {
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
       ) : error ? (
-        <div className="text-center py-6">
-          <div className="flex items-center justify-center gap-2 text-primary mb-2">
-            <Users className="w-5 h-5" />
-            <span className="text-2xl font-bold">100,000+</span>
+        <div className="text-center py-4">
+          <div className="flex items-center justify-center gap-2 text-primary mb-3">
+            <Users className="w-6 h-6" />
+            <span className="text-2xl font-bold">100K+</span>
           </div>
-          <p className="text-sm text-muted-foreground">Members in community</p>
+          <p className="text-sm text-muted-foreground mb-4">Community Members</p>
           <a
             href="https://discord.gg/unstableevents"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-lg transition-colors font-medium"
           >
             Join Discord
             <ExternalLink className="w-4 h-4" />

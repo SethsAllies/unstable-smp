@@ -36,13 +36,13 @@ interface UseYouTubeStatsResult {
   lastUpdated: Date | null;
 }
 
-// Channel IDs for official Unstable SMP creators (verified)
+// YouTube handles for official Unstable SMP creators (used by edge function)
 export const CREATOR_CHANNEL_IDS = {
-  SpokeIsHere: 'UC7NjXt_TAQOXUoMl3FMjkkg',
-  ParrotX2: 'UCLjZNkMy5S00TP8vLKS7sJA',
-  Wemmbu: 'UCkzzNLnuM-VsATWC53ehwOQ',
-  FlameFrags: 'UC_uo1E0GUbVAxFMmJp4j4VQ',
-  Seth: 'UCxkMXxuJHI-5qRVw1vPpCXg', // Dashboard creator - sethsallies
+  SpokeIsHere: '@Spokeishere',
+  ParrotX2: '@ParrotX2',
+  Wemmbu: '@wemmbumc',
+  FlameFrags: '@FlameFragsMC',
+  Seth: '@sethsallies', // Dashboard creator
 };
 
 // Refresh interval: 5 minutes
