@@ -1,46 +1,16 @@
-import { Sparkles, ArrowRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Sparkles, ArrowRight, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-interface UpdateItem {
-  date: string;
+interface ChangelogEntry {
+  id: string;
   title: string;
   description: string;
   tag: "feature" | "fix" | "update" | "content";
+  published_at: string;
 }
 
-const UPDATES: UpdateItem[] = [
-  {
-    date: "2026-03-21",
-    title: "Project Recontinued!",
-    description: "The Unstable SMP Dashboard is back and actively maintained again.",
-    tag: "update",
-  },
-  {
-    date: "2026-03-21",
-    title: "New Hero Background",
-    description: "Fresh Minecraft-themed hero image for a more immersive experience.",
-    tag: "feature",
-  },
-  {
-    date: "2026-03-21",
-    title: "Dark/Light Theme Toggle",
-    description: "Switch between dark and light mode with persistent preference.",
-    tag: "feature",
-  },
-  {
-    date: "2026-03-21",
-    title: "Real-Time YouTube Tracking",
-    description: "Creator stats and videos now auto-refresh every 5 minutes via YouTube API.",
-    tag: "update",
-  },
-  {
-    date: "2026-03-21",
-    title: "Event Timeline Overhaul",
-    description: "Events now pull live data from YouTube and show real-time status updates.",
-    tag: "content",
-  },
-];
-
-const tagStyles: Record<UpdateItem["tag"], string> = {
+const tagStyles: Record<ChangelogEntry["tag"], string> = {
   feature: "bg-primary/20 text-primary",
   fix: "bg-destructive/20 text-destructive",
   update: "bg-accent/20 text-accent",
@@ -55,6 +25,35 @@ function formatDate(dateStr: string): string {
 }
 
 export function WhatsNew() {
+  const [entries, setEntries] = useState<ChangelogEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchEntries() {
+      const { data, error } = await supabase
+        .from("changelog_entries")
+        .select("*")
+        .order("published_at", { ascending: false })
+        .limit(10);
+
+      if (!error && data) {
+        setEntries(data as ChangelogEntry[]);
+      }
+      setLoading(false);
+    }
+    fetchEntries();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="mb-12 flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      </section>
+    );
+  }
+
+  if (entries.length === 0) return null;
+
   return (
     <section className="mb-12">
       <div className="flex items-center gap-3 mb-6">
@@ -63,13 +62,13 @@ export function WhatsNew() {
       </div>
 
       <div className="space-y-3">
-        {UPDATES.map((item, i) => (
+        {entries.map((item) => (
           <div
-            key={i}
+            key={item.id}
             className="glass-card-hover p-4 flex items-start gap-4 group"
           >
             <div className="text-xs text-muted-foreground font-mono whitespace-nowrap pt-0.5 min-w-[3rem]">
-              {formatDate(item.date)}
+              {formatDate(item.published_at)}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
