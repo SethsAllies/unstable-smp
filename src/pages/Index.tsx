@@ -12,6 +12,7 @@ import { DiscordBanner } from "@/components/DiscordBanner";
 import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
+import { WhatsNew } from "@/components/WhatsNew";
 
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
@@ -121,6 +122,9 @@ const Index = () => {
         <section className="mb-12">
           <DiscordBanner />
         </section>
+
+        {/* What's New */}
+        <WhatsNew />
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
