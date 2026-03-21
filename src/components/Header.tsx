@@ -44,8 +44,8 @@ export function Header({
         {/* Background Image with Gradient Overlay */}
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1920&q=80"
-            alt="Gaming background"
+            src={heroBg}
+            alt="Unstable SMP hero background"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
