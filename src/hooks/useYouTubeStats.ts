@@ -54,7 +54,7 @@ export function useYouTubeStats(channelIds: string[]): UseYouTubeStatsResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchYouTubeData = useCallback(async (isInitial = false) => {
     if (channelIds.length === 0) {
