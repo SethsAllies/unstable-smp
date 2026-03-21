@@ -1,6 +1,16 @@
-import { useState } from "react";
-import { BookOpen, ExternalLink, Search, Clock, Users, Calendar, Scroll, ChevronRight, X } from "lucide-react";
-import { wikiArticles, type WikiArticle } from "@/data/mockData";
+import { useState, useEffect } from "react";
+import { BookOpen, ExternalLink, Search, Clock, Users, Calendar, Scroll, ChevronRight, X, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+export interface WikiArticle {
+  id: string;
+  title: string;
+  summary: string;
+  category: "Episode" | "Character" | "Event" | "Lore";
+  url: string;
+  thumbnail?: string | null;
+  last_updated: string;
+}
 
 const categoryIcons = {
   Episode: Calendar,
@@ -13,22 +23,42 @@ const categoryColors = {
   Episode: "bg-primary/20 text-primary",
   Character: "bg-secondary/20 text-secondary",
   Event: "bg-accent/20 text-accent",
-  Lore: "bg-neon-blue/20 text-neon-blue",
+  Lore: "bg-primary/20 text-primary",
 };
 
 export function EmbeddedWiki() {
+  const [articles, setArticles] = useState<WikiArticle[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<WikiArticle | null>(null);
 
+  useEffect(() => {
+    async function fetchArticles() {
+      const { data, error } = await supabase
+        .from("wiki_articles")
+        .select("*")
+        .order("last_updated", { ascending: false });
+
+      if (!error && data) {
+        setArticles(data as WikiArticle[]);
+      }
+      setLoading(false);
+    }
+    fetchArticles();
+  }, []);
+
   const categories = ["Episode", "Character", "Event", "Lore"];
 
-  const filteredArticles = wikiArticles.filter((article) => {
+  const filteredArticles = articles.filter((article) => {
     const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       article.summary.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !selectedCategory || article.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
     <section className="py-12">
@@ -84,49 +114,58 @@ export function EmbeddedWiki() {
         </div>
       </div>
 
-      {/* Wiki Articles Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredArticles.map((article) => {
-          const Icon = categoryIcons[article.category];
-          return (
-            <div
-              key={article.id}
-              onClick={() => setSelectedArticle(article)}
-              className="glass-card-hover p-4 cursor-pointer group"
-            >
-              {article.thumbnail && (
-                <div className="aspect-video rounded-lg overflow-hidden mb-4">
-                  <img
-                    src={article.thumbnail}
-                    alt={article.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              )}
-              <div className="flex items-start gap-3">
-                <div className={`p-2 rounded-lg ${categoryColors[article.category]}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
-                    {article.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-5">
-                    {article.summary}
-                  </p>
-                  <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                    <Clock className="w-3 h-3" />
-                    <span>{article.lastUpdated}</span>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      )}
 
-      {filteredArticles.length === 0 && (
+      {/* Wiki Articles Grid */}
+      {!loading && (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredArticles.map((article) => {
+            const Icon = categoryIcons[article.category];
+            return (
+              <div
+                key={article.id}
+                onClick={() => setSelectedArticle(article)}
+                className="glass-card-hover p-4 cursor-pointer group"
+              >
+                {article.thumbnail && (
+                  <div className="aspect-video rounded-lg overflow-hidden mb-4">
+                    <img
+                      src={article.thumbnail}
+                      alt={article.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                )}
+                <div className="flex items-start gap-3">
+                  <div className={`p-2 rounded-lg ${categoryColors[article.category]}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                      {article.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-5">
+                      {article.summary}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      <span>{formatDate(article.last_updated)}</span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {!loading && filteredArticles.length === 0 && (
         <div className="text-center py-12">
           <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-muted-foreground">No articles found matching your search.</p>
@@ -139,7 +178,7 @@ export function EmbeddedWiki() {
           { title: "Characters", url: "https://unstable-universe-mc.fandom.com/wiki/Category:Characters", icon: Users, color: "primary" },
           { title: "Episodes", url: "https://unstable-universe-mc.fandom.com/wiki/Category:Episodes", icon: Calendar, color: "secondary" },
           { title: "Events", url: "https://unstable-universe-mc.fandom.com/wiki/Category:Events", icon: Scroll, color: "accent" },
-          { title: "All Members", url: "https://unstable-universe-mc.fandom.com/wiki/All_Members", icon: BookOpen, color: "neon-blue" },
+          { title: "All Members", url: "https://unstable-universe-mc.fandom.com/wiki/All_Members", icon: BookOpen, color: "primary" },
         ].map((link) => (
           <a
             key={link.title}
@@ -161,11 +200,11 @@ export function EmbeddedWiki() {
 
       {/* Article Detail Modal */}
       {selectedArticle && (
-        <div 
+        <div
           className="fixed inset-0 bg-background/95 backdrop-blur-xl z-50 flex items-center justify-center p-4"
           onClick={() => setSelectedArticle(null)}
         >
-          <div 
+          <div
             className="relative w-full max-w-2xl max-h-[80vh] overflow-auto glass-card p-6 rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -205,7 +244,7 @@ export function EmbeddedWiki() {
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4" />
-                <span>Updated: {selectedArticle.lastUpdated}</span>
+                <span>Updated: {formatDate(selectedArticle.last_updated)}</span>
               </div>
             </div>
 
