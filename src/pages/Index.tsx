@@ -123,6 +123,9 @@ const Index = () => {
           <DiscordBanner />
         </section>
 
+        {/* What's New */}
+        <WhatsNew />
+
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
           {[
