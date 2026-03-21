@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      changelog_entries: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          published_at: string
+          tag: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          published_at?: string
+          tag?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          published_at?: string
+          tag?: string
+          title?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           email: string
@@ -122,6 +149,39 @@ export type Database = {
           wins?: number | null
           youtube_channel_id?: string | null
           youtube_url?: string | null
+        }
+        Relationships: []
+      }
+      wiki_articles: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          last_updated: string
+          summary: string
+          thumbnail: string | null
+          title: string
+          url: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          last_updated?: string
+          summary: string
+          thumbnail?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          last_updated?: string
+          summary?: string
+          thumbnail?: string | null
+          title?: string
+          url?: string
         }
         Relationships: []
       }
