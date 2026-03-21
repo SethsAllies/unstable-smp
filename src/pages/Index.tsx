@@ -117,9 +117,6 @@ const Index = () => {
         {/* Push Notification Banner */}
         <PushNotificationBanner />
 
-        {/* Discontinued Announcement */}
-        <DiscontinuedBanner />
-
         {/* Discord Banner */}
         <section className="mb-12">
           <DiscordBanner />
