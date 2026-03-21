@@ -1,4 +1,5 @@
 import { useState } from "react";
+import heroBg from "@/assets/hero-bg.jpg";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { NotificationBell } from "./NotificationBell";
