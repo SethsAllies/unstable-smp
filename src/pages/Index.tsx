@@ -12,7 +12,7 @@ import { DiscordBanner } from "@/components/DiscordBanner";
 import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
-import { DiscontinuedBanner } from "@/components/DiscontinuedBanner";
+
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -116,9 +116,6 @@ const Index = () => {
 
         {/* Push Notification Banner */}
         <PushNotificationBanner />
-
-        {/* Discontinued Announcement */}
-        <DiscontinuedBanner />
 
         {/* Discord Banner */}
         <section className="mb-12">

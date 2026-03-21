@@ -1,5 +1,5 @@
 import { Header } from "@/components/Header";
-import { DiscontinuedBanner } from "@/components/DiscontinuedBanner";
+
 import { useEvents, SMPEvent } from "@/hooks/useEvents";
 import { backgroundImages } from "@/data/mockData";
 import { 
@@ -150,10 +150,6 @@ export default function Events() {
       <div className="container mx-auto px-4 py-6 relative z-10">
         <Header />
 
-        {/* Discontinued Announcement */}
-        <div className="mt-6">
-          <DiscontinuedBanner />
-        </div>
         <div className="mt-8 mb-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4 flex items-center justify-center gap-3">
             <Calendar className="w-8 h-8 text-primary" />
