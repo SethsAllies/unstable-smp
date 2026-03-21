@@ -1,5 +1,5 @@
 import { Header } from "@/components/Header";
-import { DiscontinuedBanner } from "@/components/DiscontinuedBanner";
+
 import { useEvents, SMPEvent } from "@/hooks/useEvents";
 import { backgroundImages } from "@/data/mockData";
 import { 
