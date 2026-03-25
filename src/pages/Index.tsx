@@ -8,6 +8,7 @@ import { TeamStats } from "@/components/TeamStats";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
+import { MoreVideos } from "@/components/MoreVideos";
 import { DiscordBanner } from "@/components/DiscordBanner";
 import { DiscordWidget } from "@/components/DiscordWidget";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
@@ -227,6 +228,9 @@ const Index = () => {
               </p>
             )}
           </div>
+          {!loading && videos.length > 0 && (
+            <MoreVideos initialVideos={videos} channelIds={channelIds} />
+          )}
         </section>
 
         {/* How to Join Section */}

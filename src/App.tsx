@@ -10,6 +10,8 @@ import Creators from "./pages/Creators";
 import CreatorProfile from "./pages/CreatorProfile";
 import SocialRedirect from "./pages/SocialRedirect";
 import Events from "./pages/Events";
+import Login from "./pages/Login";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +30,8 @@ const App = () => (
             <Route path="/events" element={<Events />} />
             <Route path="/creator/:username" element={<CreatorProfile />} />
             <Route path="/creator/:username/:social" element={<SocialRedirect />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/admin" element={<Admin />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

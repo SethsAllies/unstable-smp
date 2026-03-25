@@ -9,7 +9,7 @@ const corsHeaders = {
 };
 
 // Valid actions for this API
-const validActions = ['getChannelInfo', 'getLatestVideos', 'getLiveStreams'];
+const validActions = ['getChannelInfo', 'getLatestVideos', 'getLiveStreams', 'getMoreVideos'];
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -19,7 +19,7 @@ serve(async (req) => {
 
   try {
     // Parse JSON with error handling
-    let body: { channelIds?: unknown; action?: unknown };
+    let body: { channelIds?: unknown; action?: unknown; maxResults?: number; page?: number };
     try {
       body = await req.json();
     } catch {
@@ -318,6 +318,83 @@ serve(async (req) => {
       console.log(`Found ${liveStreams.length} live/upcoming streams`);
 
       return new Response(JSON.stringify({ streams: liveStreams }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'getMoreVideos' && Array.isArray(channelIds) && channelIds.length > 0) {
+      const maxResults = body.maxResults || 10;
+      const page = body.page || 1;
+      const allVideos: any[] = [];
+      
+      const creatorHandles = [
+        { handle: 'Spokeishere', name: 'Spoke' },
+        { handle: 'ParrotX2', name: 'Parrot' },
+        { handle: 'wemmbumc', name: 'Wemmbu' },
+        { handle: 'FlameFragsMC', name: 'FlameFrags' },
+        { handle: 'sethsallies', name: 'Seth' },
+      ];
+      
+      const perCreator = Math.ceil(maxResults / creatorHandles.length) + 2;
+      
+      for (const creator of creatorHandles) {
+        try {
+          const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
+          const handleResponse = await fetch(handleUrl);
+          const handleData = await handleResponse.json();
+          
+          if (handleData.items && handleData.items.length > 0) {
+            const actualChannelId = handleData.items[0].id;
+            
+            // Use search with pagination
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&maxResults=${perCreator * page}&order=date&type=video&key=${youtubeApiKey}`;
+            
+            const searchResponse = await fetch(searchUrl);
+            const searchData = await searchResponse.json();
+            
+            if (searchData.items) {
+              // Skip the first 2 (already shown as latest)
+              const skip = 2 + (page - 1) * perCreator;
+              const items = searchData.items.slice(skip, skip + perCreator);
+              
+              const videos = items.map((item: any) => ({
+                videoId: item.id.videoId,
+                title: item.snippet.title,
+                thumbnail: `https://i.ytimg.com/vi/${item.id.videoId}/maxresdefault.jpg`,
+                thumbnailFallback: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+                channelId: item.snippet.channelId,
+                channelName: item.snippet.channelTitle,
+                publishedAt: item.snippet.publishedAt,
+                description: item.snippet.description,
+              }));
+              allVideos.push(...videos);
+            }
+          }
+        } catch (e) {
+          console.error(`Failed to fetch more videos for ${creator.name}:`, e);
+        }
+      }
+
+      // Get video statistics
+      if (allVideos.length > 0) {
+        const videoIds = allVideos.map(v => v.videoId).join(',');
+        const statsUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${videoIds}&key=${youtubeApiKey}`;
+        const statsResponse = await fetch(statsUrl);
+        const statsData = await statsResponse.json();
+        
+        statsData.items?.forEach((item: any) => {
+          const video = allVideos.find(v => v.videoId === item.id);
+          if (video) {
+            video.viewCount = formatViewCount(item.statistics.viewCount);
+            video.viewCountRaw = item.statistics.viewCount;
+            video.likeCount = item.statistics.likeCount;
+          }
+        });
+      }
+
+      allVideos.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+      return new Response(JSON.stringify({ videos: allVideos }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
