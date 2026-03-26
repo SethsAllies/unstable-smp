@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Player, calculateOverallRank, getKDRatio, players as mockPlayers } from "@/data/mockData";
-import { RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw, Loader2, Swords } from "lucide-react";
 
 interface LeaderboardProps {
   players?: Player[];
@@ -55,7 +55,7 @@ export function Leaderboard({ players: initialPlayers, limit = 10, autoRefresh =
   return (
     <div className="glass-card overflow-hidden">
       <div className="gradient-primary p-4 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-primary-foreground">⚔️ TOP {limit} LEADERBOARD ⚔️</h2>
+        <h2 className="text-sm font-bold text-primary-foreground flex items-center gap-2"><Swords className="w-4 h-4" /> TOP {limit} LEADERBOARD <Swords className="w-4 h-4" /></h2>
         <div className="flex items-center gap-2">
           {autoRefresh && (
             <span className="text-xs text-primary-foreground/70">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, X, ExternalLink, Check, Trash2 } from 'lucide-react';
+import { Bell, X, ExternalLink, Check, Trash2, Radio, Film } from 'lucide-react';
 import { Notification } from '@/hooks/useNotifications';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -139,7 +139,7 @@ function NotificationItem({
             <span className={`text-xs font-semibold ${
               notification.type === 'live_stream' ? 'text-red-500' : 'text-primary'
             }`}>
-              {notification.type === 'live_stream' ? '🔴 LIVE' : '🎬 NEW'}
+              {notification.type === 'live_stream' ? <><Radio className="w-3 h-3 inline" /> LIVE</> : <><Film className="w-3 h-3 inline" /> NEW</>}
             </span>
             {!notification.read && (
               <span className="w-2 h-2 bg-primary rounded-full" />

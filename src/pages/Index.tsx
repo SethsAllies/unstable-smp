@@ -19,7 +19,7 @@ import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
-import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight } from "lucide-react";
+import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight, Wrench, Play, Gamepad2 } from "lucide-react";
 // Official Creators with channel IDs
 const liveCreators = [
   {
@@ -188,7 +188,7 @@ const Index = () => {
 
           {/* Dashboard Creator */}
           <h2 className="text-xl font-bold text-foreground mt-10 mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-lg">🛠️</span>
+            <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center"><Wrench className="w-4 h-4 text-secondary" /></span>
             DASHBOARD CREATOR
           </h2>
           <div className="max-w-sm">
@@ -206,7 +206,7 @@ const Index = () => {
         {/* Latest Videos with Live Data */}
         <section className="mb-12">
           <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center text-lg">▶️</span>
+            <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center"><Play className="w-4 h-4 text-destructive" /></span>
             LATEST VIDEOS
             {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
             {!loading && videos.length > 0 && (
@@ -251,7 +251,7 @@ const Index = () => {
 
             <div>
               <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                <span className="text-2xl">🎮</span> PLAYER PROFILES
+                <Gamepad2 className="w-5 h-5 text-primary" /> PLAYER PROFILES
               </h2>
               <div className="grid md:grid-cols-2 gap-4">
                 {sortedPlayers.slice(0, 4).map((player, index) => (
