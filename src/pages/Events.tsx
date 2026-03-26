@@ -70,7 +70,7 @@ function EventCard({ event, variant }: EventCardProps) {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className={`inline-flex px-2 py-1 rounded-full text-xs font-bold ${statusColors[event.status]}`}>
-              {variant === "live" ? "🔴 LIVE" : variant === "upcoming" ? getTimeUntil(event.date) : "ENDED"}
+              {variant === "live" ? <><Radio className="w-3 h-3 inline" /> LIVE</> : variant === "upcoming" ? getTimeUntil(event.date) : "ENDED"}
             </span>
             <span className="text-xs text-muted-foreground">
               {formatDate(event.date)}

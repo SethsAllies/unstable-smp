@@ -43,7 +43,7 @@ export function EventCard({ event }: EventCardProps) {
       </div>
       {event.winners.length > 0 && (
         <div className="flex items-center gap-2">
-          <span className="text-accent">🏆</span>
+          <Trophy className="w-4 h-4 text-accent" />
           {event.winners.map((w) => (
             <span key={w} className="bg-accent/20 text-accent px-2 py-1 rounded text-sm">{w}</span>
           ))}
