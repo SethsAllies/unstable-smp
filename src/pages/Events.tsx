@@ -145,7 +145,7 @@ export default function Events() {
   const filterEvents = (events: SMPEvent[]) =>
     events.filter((event) => {
       const matchesSearch =
-        event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         event.participants.some((p) => p.toLowerCase().includes(searchQuery.toLowerCase())) ||
         event.winners.some((w) => w.toLowerCase().includes(searchQuery.toLowerCase()));
       const matchesType = !typeFilter || event.type === typeFilter;
