@@ -270,7 +270,7 @@ export default function Admin() {
                 <DialogTrigger asChild>
                   <Button size="sm"><Plus className="w-4 h-4 mr-2" /> Add Entry</Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>{editingCl ? "Edit Entry" : "New Changelog Entry"}</DialogTitle>
                   </DialogHeader>
