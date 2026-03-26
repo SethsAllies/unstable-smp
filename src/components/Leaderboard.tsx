@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Player, calculateOverallRank, getKDRatio, players as mockPlayers } from "@/data/mockData";
-import { RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw, Loader2, Swords } from "lucide-react";
 
 interface LeaderboardProps {
   players?: Player[];

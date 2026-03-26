@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { PlayerCard } from "@/components/PlayerCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { players, calculateOverallRank, backgroundImages } from "@/data/mockData";
+import { Gamepad2 } from "lucide-react";
 
 const Players = () => {
   const sortedPlayers = [...players].sort(

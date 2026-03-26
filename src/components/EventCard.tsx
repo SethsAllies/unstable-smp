@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import { Event } from "@/data/mockData";
 
 interface EventCardProps {

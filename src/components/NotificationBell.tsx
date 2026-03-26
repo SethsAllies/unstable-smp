@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, X, ExternalLink, Check, Trash2 } from 'lucide-react';
+import { Bell, X, ExternalLink, Check, Trash2, Radio, Film } from 'lucide-react';
 import { Notification } from '@/hooks/useNotifications';
 import { formatDistanceToNow } from 'date-fns';
 
