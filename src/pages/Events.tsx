@@ -14,7 +14,8 @@ import {
   Loader2,
   RefreshCw,
   Youtube,
-  Radio
+  Radio,
+  Search
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
