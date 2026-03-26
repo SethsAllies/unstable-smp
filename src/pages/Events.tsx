@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Header } from "@/components/Header";
 
 import { useEvents, SMPEvent } from "@/hooks/useEvents";
@@ -14,7 +15,8 @@ import {
   Loader2,
   RefreshCw,
   Youtube,
-  Radio
+  Radio,
+  Search
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -137,6 +139,23 @@ function EventCard({ event, variant }: EventCardProps) {
 
 export default function Events() {
   const { liveEvents, upcomingEvents, completedEvents, loading, error, refetch } = useEvents();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string | null>(null);
+
+  const filterEvents = (events: SMPEvent[]) =>
+    events.filter((event) => {
+      const matchesSearch =
+        event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        event.participants.some((p) => p.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        event.winners.some((w) => w.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesType = !typeFilter || event.type === typeFilter;
+      return matchesSearch && matchesType;
+    });
+
+  const filteredLive = filterEvents(liveEvents);
+  const filteredUpcoming = filterEvents(upcomingEvents);
+  const filteredCompleted = filterEvents(completedEvents);
+  const eventTypes = ["PvP", "Lore", "Challenge", "Tournament"];
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -178,6 +197,37 @@ export default function Events() {
           )}
         </div>
 
+        {/* Search & Filter */}
+        <div className="glass-card p-4 mb-8">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search events by title, participant, or winner..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 bg-background/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground placeholder:text-muted-foreground"
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {eventTypes.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setTypeFilter(typeFilter === type ? null : type)}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                    typeFilter === type
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-4 mb-12">
           <div className="glass-card p-6 text-center">
@@ -206,14 +256,14 @@ export default function Events() {
         )}
 
         {/* Live Events */}
-        {liveEvents.length > 0 && (
+        {filteredLive.length > 0 && (
           <section className="mb-12">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
               <span className="w-3 h-3 bg-destructive rounded-full animate-pulse" />
               HAPPENING NOW
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
-              {liveEvents.map((event) => (
+              {filteredLive.map((event) => (
                 <EventCard key={event.id} event={event} variant="live" />
               ))}
             </div>
@@ -221,14 +271,14 @@ export default function Events() {
         )}
 
         {/* Upcoming Events */}
-        {upcomingEvents.length > 0 && (
+        {filteredUpcoming.length > 0 && (
           <section className="mb-12">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
               <Clock className="w-5 h-5 text-primary" />
               UPCOMING EVENTS
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
-              {upcomingEvents.map((event) => (
+              {filteredUpcoming.map((event) => (
                 <EventCard key={event.id} event={event} variant="upcoming" />
               ))}
             </div>
@@ -236,18 +286,26 @@ export default function Events() {
         )}
 
         {/* Completed Events */}
-        {completedEvents.length > 0 && (
+        {filteredCompleted.length > 0 && (
           <section className="mb-12">
             <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
               <Trophy className="w-5 h-5 text-accent" />
               PAST EVENTS
             </h2>
             <div className="space-y-4">
-              {completedEvents.map((event) => (
+              {filteredCompleted.map((event) => (
                 <EventCard key={event.id} event={event} variant="completed" />
               ))}
             </div>
           </section>
+        )}
+
+        {/* No results */}
+        {!loading && searchQuery && filteredLive.length === 0 && filteredUpcoming.length === 0 && filteredCompleted.length === 0 && (
+          <div className="text-center py-12">
+            <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+            <p className="text-muted-foreground">No events found matching "{searchQuery}"</p>
+          </div>
         )}
 
         {/* Wiki Attribution */}
