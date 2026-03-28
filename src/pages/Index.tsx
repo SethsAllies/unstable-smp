@@ -10,16 +10,20 @@ import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPr
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
 import { MoreVideos } from "@/components/MoreVideos";
 import { DiscordBanner } from "@/components/DiscordBanner";
-
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { WhatsNew } from "@/components/WhatsNew";
+import { HeroBanner } from "@/components/HeroBanner";
+import { CommunityPolls } from "@/components/CommunityPolls";
+import { EventCountdowns } from "@/components/EventCountdowns";
+import { NewsSection } from "@/components/NewsSection";
 
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
 import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight, Wrench, Play, Gamepad2 } from "lucide-react";
+
 // Official Creators with channel IDs
 const liveCreators = [
   {
@@ -119,6 +123,9 @@ const Index = () => {
         {/* Push Notification Banner */}
         <PushNotificationBanner />
 
+        {/* Hero Banner */}
+        <HeroBanner />
+
         {/* Discord Banner */}
         <section className="mb-12">
           <DiscordBanner />
@@ -126,6 +133,15 @@ const Index = () => {
 
         {/* What's New */}
         <WhatsNew />
+
+        {/* Event Countdowns */}
+        <EventCountdowns />
+
+        {/* News & Updates */}
+        <NewsSection />
+
+        {/* Community Polls */}
+        <CommunityPolls />
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
@@ -261,9 +277,8 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Right Column - Teams, Events & Discord */}
+          {/* Right Column - Teams & Events */}
           <div className="space-y-6">
-
             <section id="teams">
               <TeamStats />
             </section>

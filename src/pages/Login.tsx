@@ -58,10 +58,10 @@ export default function Login() {
 
         <div className="glass-card p-8">
           <h1 className="text-2xl font-bold text-foreground mb-2">
-            {isSignUp ? "Create Account" : "Admin Login"}
+            {isSignUp ? "Create Account" : "Sign In"}
           </h1>
           <p className="text-muted-foreground mb-6">
-            {isSignUp ? "Sign up for an admin account" : "Sign in to manage content"}
+            {isSignUp ? "Create an account to vote in polls and join the community" : "Sign in to vote in polls or manage content"}
           </p>
 
           <form onSubmit={handleAuth} className="space-y-4">
