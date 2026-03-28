@@ -263,8 +263,6 @@ const Index = () => {
 
           {/* Right Column - Teams, Events & Discord */}
           <div className="space-y-6">
-            {/* Discord Widget */}
-            <DiscordWidget />
 
             <section id="teams">
               <TeamStats />
