@@ -10,7 +10,7 @@ import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPr
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
 import { MoreVideos } from "@/components/MoreVideos";
 import { DiscordBanner } from "@/components/DiscordBanner";
-import { DiscordWidget } from "@/components/DiscordWidget";
+
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -263,8 +263,6 @@ const Index = () => {
 
           {/* Right Column - Teams, Events & Discord */}
           <div className="space-y-6">
-            {/* Discord Widget */}
-            <DiscordWidget />
 
             <section id="teams">
               <TeamStats />
