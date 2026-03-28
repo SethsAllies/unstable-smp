@@ -10,7 +10,7 @@ import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPr
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
 import { MoreVideos } from "@/components/MoreVideos";
 import { DiscordBanner } from "@/components/DiscordBanner";
-import { DiscordWidget } from "@/components/DiscordWidget";
+
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { WhatsNew } from "@/components/WhatsNew";
