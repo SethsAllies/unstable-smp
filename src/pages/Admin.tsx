@@ -422,6 +422,11 @@ export default function Admin() {
               </TableBody></Table></div>
             )}
           </TabsContent>
+
+          {/* Players */}
+          <TabsContent value="players">
+            <PlayerManagement />
+          </TabsContent>
         </Tabs>
       </div>
     </div>
