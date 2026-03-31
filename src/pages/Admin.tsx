@@ -43,7 +43,9 @@ import {
   Newspaper,
   BarChart3,
   FileText,
+  Users,
 } from "lucide-react";
+import { PlayerManagement } from "@/components/admin/PlayerManagement";
 import { Link } from "react-router-dom";
 
 interface ChangelogEntry {
@@ -248,6 +250,7 @@ export default function Admin() {
             <TabsTrigger value="wiki" className="gap-2"><BookOpen className="w-4 h-4" /> Wiki</TabsTrigger>
             <TabsTrigger value="polls" className="gap-2"><BarChart3 className="w-4 h-4" /> Polls</TabsTrigger>
             <TabsTrigger value="news" className="gap-2"><FileText className="w-4 h-4" /> News</TabsTrigger>
+            <TabsTrigger value="players" className="gap-2"><Users className="w-4 h-4" /> Players</TabsTrigger>
           </TabsList>
 
           {/* Changelog */}
@@ -418,6 +421,11 @@ export default function Admin() {
                 {newsArticles.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No news articles yet</TableCell></TableRow>}
               </TableBody></Table></div>
             )}
+          </TabsContent>
+
+          {/* Players */}
+          <TabsContent value="players">
+            <PlayerManagement />
           </TabsContent>
         </Tabs>
       </div>
