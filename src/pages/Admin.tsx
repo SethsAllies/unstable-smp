@@ -43,7 +43,9 @@ import {
   Newspaper,
   BarChart3,
   FileText,
+  Users,
 } from "lucide-react";
+import { PlayerManagement } from "@/components/admin/PlayerManagement";
 import { Link } from "react-router-dom";
 
 interface ChangelogEntry {
