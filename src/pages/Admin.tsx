@@ -250,6 +250,7 @@ export default function Admin() {
             <TabsTrigger value="wiki" className="gap-2"><BookOpen className="w-4 h-4" /> Wiki</TabsTrigger>
             <TabsTrigger value="polls" className="gap-2"><BarChart3 className="w-4 h-4" /> Polls</TabsTrigger>
             <TabsTrigger value="news" className="gap-2"><FileText className="w-4 h-4" /> News</TabsTrigger>
+            <TabsTrigger value="players" className="gap-2"><Users className="w-4 h-4" /> Players</TabsTrigger>
           </TabsList>
 
           {/* Changelog */}
