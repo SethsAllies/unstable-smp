@@ -32,6 +32,7 @@ const App = () => (
             <Route path="/creator/:username" element={<CreatorProfile />} />
             <Route path="/creator/:username/:social" element={<SocialRedirect />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/admin" element={<Admin />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
