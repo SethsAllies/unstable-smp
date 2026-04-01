@@ -11,6 +11,7 @@ import CreatorProfile from "./pages/CreatorProfile";
 import SocialRedirect from "./pages/SocialRedirect";
 import Events from "./pages/Events";
 import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
