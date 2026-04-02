@@ -31,6 +31,7 @@ export function Header({
   onMarkAllAsRead = () => {},
   onClearNotifications = () => {}
 }: HeaderProps) {
+  const { user, signOut } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
