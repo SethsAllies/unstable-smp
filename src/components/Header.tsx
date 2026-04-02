@@ -1,11 +1,12 @@
 import { useState } from "react";
 import heroBg from "@/assets/hero-bg.jpg";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, LogIn } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 import { GlobalSearch } from "./GlobalSearch";
 import { Notification } from "@/hooks/useNotifications";
+import { useAuth } from "@/hooks/useAuth";
 
 const navItems = [
   { label: "HOME", href: "/" },
