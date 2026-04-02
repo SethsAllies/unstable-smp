@@ -1,11 +1,12 @@
 import { useState } from "react";
 import heroBg from "@/assets/hero-bg.jpg";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, LogIn } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 import { GlobalSearch } from "./GlobalSearch";
 import { Notification } from "@/hooks/useNotifications";
+import { useAuth } from "@/hooks/useAuth";
 
 const navItems = [
   { label: "HOME", href: "/" },
@@ -30,6 +31,7 @@ export function Header({
   onMarkAllAsRead = () => {},
   onClearNotifications = () => {}
 }: HeaderProps) {
+  const { user, signOut } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
@@ -190,6 +192,24 @@ export function Header({
             onMarkAllAsRead={onMarkAllAsRead}
             onClear={onClearNotifications}
           />
+          {user ? (
+            <button
+              onClick={signOut}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted rounded-lg transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span className="hidden sm:inline">Sign In</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>
