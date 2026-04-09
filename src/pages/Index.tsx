@@ -17,6 +17,9 @@ import { HeroBanner } from "@/components/HeroBanner";
 import { CommunityPolls } from "@/components/CommunityPolls";
 import { EventCountdowns } from "@/components/EventCountdowns";
 import { NewsSection } from "@/components/NewsSection";
+import { FanArtGallery } from "@/components/FanArtGallery";
+import { LoreTimeline } from "@/components/LoreTimeline";
+import { StatsTrendCharts } from "@/components/StatsTrendCharts";
 
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
