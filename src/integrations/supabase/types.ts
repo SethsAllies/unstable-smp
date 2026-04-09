@@ -41,6 +41,95 @@ export type Database = {
         }
         Relationships: []
       }
+      fan_art: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      fan_art_votes: {
+        Row: {
+          created_at: string
+          fan_art_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          fan_art_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          fan_art_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fan_art_votes_fan_art_id_fkey"
+            columns: ["fan_art_id"]
+            isOneToOne: false
+            referencedRelation: "fan_art"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lore_events: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          event_date: string
+          id: string
+          image_url: string | null
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description: string
+          event_date: string
+          id?: string
+          image_url?: string | null
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          event_date?: string
+          id?: string
+          image_url?: string | null
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       news_articles: {
         Row: {
           category: string
