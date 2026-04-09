@@ -252,6 +252,15 @@ const Index = () => {
           )}
         </section>
 
+        {/* Lore Timeline */}
+        <LoreTimeline />
+
+        {/* Stats & Trends */}
+        <StatsTrendCharts />
+
+        {/* Fan Art Gallery */}
+        <FanArtGallery />
+
         {/* How to Join Section */}
         <HowToJoin />
 
