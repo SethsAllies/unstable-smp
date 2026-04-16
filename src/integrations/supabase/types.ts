@@ -429,6 +429,318 @@ export type Database = {
         }
         Relationships: []
       }
+      x_bookmarks: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_bookmarks_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "x_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      x_follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          following_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      x_likes: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "x_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      x_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_read: boolean
+          receiver_id: string
+          sender_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
+      x_notifications: {
+        Row: {
+          created_at: string
+          from_user_id: string
+          id: string
+          is_read: boolean
+          post_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          from_user_id: string
+          id?: string
+          is_read?: boolean
+          post_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          from_user_id?: string
+          id?: string
+          is_read?: boolean
+          post_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_notifications_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "x_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      x_posts: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          image_url: string | null
+          like_count: number
+          parent_post_id: string | null
+          reply_count: number
+          repost_count: number
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          like_count?: number
+          parent_post_id?: string | null
+          reply_count?: number
+          repost_count?: number
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          like_count?: number
+          parent_post_id?: string | null
+          reply_count?: number
+          repost_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_posts_parent_post_id_fkey"
+            columns: ["parent_post_id"]
+            isOneToOne: false
+            referencedRelation: "x_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      x_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string
+          follower_count: number
+          following_count: number
+          header_url: string | null
+          id: string
+          location: string | null
+          post_count: number
+          updated_at: string
+          user_id: string
+          username: string
+          website: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          follower_count?: number
+          following_count?: number
+          header_url?: string | null
+          id?: string
+          location?: string | null
+          post_count?: number
+          updated_at?: string
+          user_id: string
+          username: string
+          website?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          follower_count?: number
+          following_count?: number
+          header_url?: string | null
+          id?: string
+          location?: string | null
+          post_count?: number
+          updated_at?: string
+          user_id?: string
+          username?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      x_reposts: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_reposts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "x_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      x_verifications: {
+        Row: {
+          created_at: string
+          id: string
+          org_logo_url: string | null
+          org_name: string | null
+          org_profile_id: string | null
+          status: string
+          type: string
+          user_id: string
+          verified_since: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          org_logo_url?: string | null
+          org_name?: string | null
+          org_profile_id?: string | null
+          status?: string
+          type: string
+          user_id: string
+          verified_since?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_logo_url?: string | null
+          org_name?: string | null
+          org_profile_id?: string | null
+          status?: string
+          type?: string
+          user_id?: string
+          verified_since?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "x_verifications_org_profile_id_fkey"
+            columns: ["org_profile_id"]
+            isOneToOne: false
+            referencedRelation: "x_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
