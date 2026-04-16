@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
+import { XHome, XExplore, XProfile, XNotifications, XMessages, XSettings, XAffiliates } from "./pages/x";
 
 const queryClient = new QueryClient();
 
@@ -34,8 +35,14 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/x" element={<XHome />} />
+            <Route path="/x/explore" element={<XExplore />} />
+            <Route path="/x/profile" element={<XProfile />} />
+            <Route path="/x/notifications" element={<XNotifications />} />
+            <Route path="/x/messages" element={<XMessages />} />
+            <Route path="/x/settings" element={<XSettings />} />
+            <Route path="/x/affiliates" element={<XAffiliates />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
