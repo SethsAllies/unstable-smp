@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
+import { XHome, XExplore, XProfile, XNotifications, XMessages, XSettings, XAffiliates } from "./pages/x";
 
 const queryClient = new QueryClient();
 
