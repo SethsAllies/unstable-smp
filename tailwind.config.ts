@@ -14,6 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
+        mojangles: ['"Mojangles"', 'Arial', 'Helvetica', 'sans-serif'],
         pixel: ['"Press Start 2P"', 'cursive'],
         retro: ['"VT323"', 'monospace'],
       },
