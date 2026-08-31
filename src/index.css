@@ -153,12 +153,33 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    /* Clean modern fallback for long paragraphs and small text */
     font-family: Arial, Helvetica, sans-serif;
   }
 
+  /* Mojangles for headings and Minecraft-themed UI */
   h1, h2, h3, h4, h5, h6 {
-    font-family: Arial, Helvetica, sans-serif;
-    @apply font-bold;
+    font-family: 'Mojangles', Arial, Helvetica, sans-serif;
+    /* Mojangles is a pixel font: already bold-looking, avoid synthetic smearing */
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  nav, button, [role="button"], [role="tab"] {
+    font-family: 'Mojangles', Arial, Helvetica, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer utilities {
+  /* Minecraft-themed UI elements: player names, server names, stats */
+  .font-mojangles {
+    font-family: 'Mojangles', Arial, Helvetica, sans-serif;
+    letter-spacing: 0.02em;
+    /* Crisp pixel rendering */
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
