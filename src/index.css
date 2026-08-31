@@ -2,7 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Modern Unstable SMP Dashboard Design System - Arial Only */
+/* Modern Unstable SMP Dashboard Design System - Mojangles + Arial */
+
+/* Mojangles — the Minecraft UI font. WOFF2, crisp at large sizes. */
+@font-face {
+  font-family: 'Mojangles';
+  src: url('/fonts/Mojangles.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 @layer base {
   :root {
