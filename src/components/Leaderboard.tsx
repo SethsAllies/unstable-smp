@@ -104,14 +104,14 @@ export function Leaderboard({ players: initialPlayers, limit = 10, autoRefresh =
               <span className="text-2xl">{player.avatar}</span>
             )}
             <div>
-              <p className="text-sm font-bold text-foreground">{player.displayName}</p>
+              <p className="font-mojangles text-sm text-foreground">{player.displayName}</p>
               <p className="text-xs text-muted-foreground">{player.team}</p>
             </div>
           </div>
           <span className={`text-xs font-bold ${tierColors[player.tier]}`}>{player.tier}</span>
-          <span className="text-lg text-destructive">{player.pvpScore}</span>
-          <span className="text-lg text-accent">{getKDRatio(player)}</span>
-          <span className="text-sm font-bold text-primary text-glow">{calculateOverallRank(player)}</span>
+          <span className="font-mojangles text-lg text-destructive">{player.pvpScore}</span>
+          <span className="font-mojangles text-lg text-accent">{getKDRatio(player)}</span>
+          <span className="font-mojangles text-sm text-primary text-glow">{calculateOverallRank(player)}</span>
         </div>
       ))}
       

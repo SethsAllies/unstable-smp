@@ -19,9 +19,9 @@ export function TeamStats() {
                   {index === 2 && "🥉"}
                 </span>
                 <span className="w-4 h-4 rounded" style={{ backgroundColor: team.color }} />
-                <span className="text-sm font-bold text-foreground">{team.name}</span>
+                <span className="font-mojangles text-sm text-foreground">{team.name}</span>
               </div>
-              <span className="text-sm font-bold text-primary">{team.score} PTS</span>
+              <span className="font-mojangles text-sm text-primary">{team.score} PTS</span>
             </div>
             <div className="h-3 bg-background/50 rounded-full overflow-hidden">
               <div

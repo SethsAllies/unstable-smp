@@ -52,7 +52,7 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
           </div>
         </div>
         <div>
-          <h3 className="text-sm font-bold text-foreground leading-relaxed group-hover:text-primary transition-colors">
+          <h3 className="font-mojangles text-base text-foreground leading-relaxed group-hover:text-primary transition-colors">
             {player.displayName}
           </h3>
           <p className="text-sm text-muted-foreground">@{player.username}</p>
@@ -84,7 +84,7 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
         ].map((stat) => (
           <div key={stat.label} className="bg-muted/50 p-3 rounded-lg">
             <p className="text-xs text-muted-foreground">{stat.label}</p>
-            <p className={`text-lg font-bold ${stat.color}`}>{stat.value}</p>
+            <p className={`font-mojangles text-lg ${stat.color}`}>{stat.value}</p>
           </div>
         ))}
       </div>
@@ -92,7 +92,7 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
       {/* Overall Rank */}
       <div className="bg-primary/10 p-4 rounded-xl border border-primary/20">
         <p className="text-xs text-muted-foreground">OVERALL RANK SCORE</p>
-        <p className="text-xl font-bold text-primary text-glow">{overallRank}</p>
+        <p className="font-mojangles text-xl text-primary text-glow">{overallRank}</p>
       </div>
 
       {/* Social Links */}
