@@ -64,7 +64,7 @@ export function Header({
               <span className="text-sm font-semibold text-primary">SEASON 2 NOW LIVE</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight mb-4">
-              <span className="gradient-text">UNSTABLE</span>
+              <span className="gradient-text font-mojangles">UNSTABLE</span>
               <br />
               <span className="text-foreground">SMP</span>
             </h1>
