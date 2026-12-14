@@ -1,15 +1,18 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.120.0/cors";
+import { z } from "npm:zod@3.25.76";
+import { requestYouTube, YouTubeApiError } from "./request.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const youtubeApiKey = Deno.env.get('YOUTUBE_API_KEY');
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-// Valid actions for this API
-const validActions = ['getChannelInfo', 'getLatestVideos', 'getLiveStreams', 'getMoreVideos'];
+const requestSchema = z.object({
+  action: z.enum(['getChannelInfo', 'getLatestVideos', 'getLiveStreams', 'getMoreVideos']),
+  channelIds: z.array(z.string().min(1).max(100)).max(50).optional(),
+  maxResults: z.number().int().min(1).max(50).optional(),
+  page: z.number().int().min(1).max(10).optional(),
+}).refine(value => value.action === 'getLiveStreams' || !!value.channelIds?.length, {
+  message: 'channelIds are required for this action', path: ['channelIds'],
+});
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -18,74 +21,29 @@ serve(async (req) => {
   }
 
   try {
-    // Parse JSON with error handling
-    let body: { channelIds?: unknown; action?: unknown; maxResults?: number; page?: number };
+    let rawBody;
     try {
-      body = await req.json();
+      rawBody = await req.json();
     } catch {
-      console.error('Invalid JSON in request body');
-      return new Response(
-        JSON.stringify({ error: 'Invalid JSON in request body' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'Invalid JSON in request body' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
-
+    const parsed = requestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: 'Invalid YouTube request', fields: parsed.error.flatten() }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const body = parsed.data;
     const { channelIds, action } = body;
 
-    // Validate action parameter
-    if (!action || typeof action !== 'string') {
-      console.error('Missing or invalid action parameter');
-      return new Response(
-        JSON.stringify({ error: 'Missing or invalid action parameter' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (!validActions.includes(action)) {
-      console.error(`Invalid action: ${action}`);
-      return new Response(
-        JSON.stringify({ error: `Invalid action. Must be one of: ${validActions.join(', ')}` }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Validate channelIds parameter if provided
-    if (channelIds !== undefined) {
-      if (!Array.isArray(channelIds)) {
-        console.error('channelIds must be an array');
-        return new Response(
-          JSON.stringify({ error: 'channelIds must be an array' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      if (channelIds.length > 50) {
-        console.error(`Too many channelIds: ${channelIds.length}`);
-        return new Response(
-          JSON.stringify({ error: 'Maximum 50 channels allowed per request' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      // Validate each channel ID is a non-empty string with reasonable length
-      const invalidChannelId = channelIds.find(
-        (id) => typeof id !== 'string' || id.length === 0 || id.length > 100
-      );
-      if (invalidChannelId !== undefined) {
-        console.error('Invalid channel ID format detected');
-        return new Response(
-          JSON.stringify({ error: 'Invalid channel ID format: each must be a non-empty string under 100 characters' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-    
     console.log(`YouTube API request - Action: ${action}, Channels: ${Array.isArray(channelIds) ? channelIds.length : 0}`);
 
     if (!youtubeApiKey) {
       console.error('YouTube API key not configured');
       return new Response(
-        JSON.stringify({ error: 'Server configuration error' }),
+        JSON.stringify({ error: 'YouTube is not configured. The site owner needs to add the YouTube API key.', code: 'YOUTUBE_NOT_CONFIGURED' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -108,14 +66,7 @@ serve(async (req) => {
         console.log(`Fetching ${creator.name} via handle @${creator.handle}`);
         
         try {
-          const handleResponse = await fetch(handleUrl);
-          const handleData = await handleResponse.json();
-          
-          // Log API errors
-          if (handleData.error) {
-            console.error(`YouTube API error for ${creator.name}:`, JSON.stringify(handleData.error));
-            continue;
-          }
+          const handleData = await requestYouTube(handleUrl);
           
           if (handleData.items && handleData.items.length > 0) {
             const item = handleData.items[0];
@@ -136,6 +87,7 @@ serve(async (req) => {
           }
         } catch (e) {
           console.error(`Failed to fetch ${creator.name}:`, e);
+          throw e;
         }
       }
 
@@ -163,16 +115,14 @@ serve(async (req) => {
         const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
         
         try {
-          const handleResponse = await fetch(handleUrl);
-          const handleData = await handleResponse.json();
+          const handleData = await requestYouTube(handleUrl);
           
           if (handleData.items && handleData.items.length > 0) {
             const actualChannelId = handleData.items[0].id;
             
             const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&maxResults=2&order=date&type=video&key=${youtubeApiKey}`;
             
-            const searchResponse = await fetch(searchUrl);
-            const searchData = await searchResponse.json();
+            const searchData = await requestYouTube(searchUrl);
             
             if (searchData.items) {
               const videos = searchData.items.map((item: any) => ({
@@ -192,6 +142,7 @@ serve(async (req) => {
           }
         } catch (e) {
           console.error(`Failed to fetch videos for ${creator.name}:`, e);
+          throw e;
         }
       }
 
@@ -200,8 +151,7 @@ serve(async (req) => {
         const videoIds = allVideos.map(v => v.videoId).join(',');
         const statsUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${videoIds}&key=${youtubeApiKey}`;
         
-        const statsResponse = await fetch(statsUrl);
-        const statsData = await statsResponse.json();
+        const statsData = await requestYouTube(statsUrl);
         
         statsData.items?.forEach((item: any) => {
           const video = allVideos.find(v => v.videoId === item.id);
@@ -239,8 +189,7 @@ serve(async (req) => {
         try {
           // Get channel ID from handle
           const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
-          const handleResponse = await fetch(handleUrl);
-          const handleData = await handleResponse.json();
+          const handleData = await requestYouTube(handleUrl);
           
           if (handleData.items && handleData.items.length > 0) {
             const actualChannelId = handleData.items[0].id;
@@ -248,15 +197,13 @@ serve(async (req) => {
             
             // Search for live broadcasts
             const liveUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&eventType=live&type=video&key=${youtubeApiKey}`;
-            const liveResponse = await fetch(liveUrl);
-            const liveData = await liveResponse.json();
+            const liveData = await requestYouTube(liveUrl);
             
             if (liveData.items && liveData.items.length > 0) {
               // Get live streaming details for viewer counts
               const liveVideoIds = liveData.items.map((item: any) => item.id.videoId).join(',');
               const liveDetailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,statistics&id=${liveVideoIds}&key=${youtubeApiKey}`;
-              const liveDetailsResponse = await fetch(liveDetailsUrl);
-              const liveDetailsData = await liveDetailsResponse.json();
+              const liveDetailsData = await requestYouTube(liveDetailsUrl);
               
               const viewerCounts: Record<string, string> = {};
               liveDetailsData.items?.forEach((item: any) => {
@@ -287,8 +234,7 @@ serve(async (req) => {
             
             // Also check for upcoming streams
             const upcomingUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&eventType=upcoming&type=video&key=${youtubeApiKey}`;
-            const upcomingResponse = await fetch(upcomingUrl);
-            const upcomingData = await upcomingResponse.json();
+            const upcomingData = await requestYouTube(upcomingUrl);
             
             if (upcomingData.items && upcomingData.items.length > 0) {
               for (const item of upcomingData.items) {
@@ -312,6 +258,7 @@ serve(async (req) => {
           }
         } catch (e) {
           console.error(`Failed to check live streams for ${creator.name}:`, e);
+          throw e;
         }
       }
 
@@ -340,17 +287,15 @@ serve(async (req) => {
       for (const creator of creatorHandles) {
         try {
           const handleUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${creator.handle}&key=${youtubeApiKey}`;
-          const handleResponse = await fetch(handleUrl);
-          const handleData = await handleResponse.json();
+          const handleData = await requestYouTube(handleUrl);
           
           if (handleData.items && handleData.items.length > 0) {
             const actualChannelId = handleData.items[0].id;
             
             // Use search with pagination
-            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&maxResults=${perCreator * page}&order=date&type=video&key=${youtubeApiKey}`;
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${actualChannelId}&maxResults=${Math.min(50, perCreator * page + 2)}&order=date&type=video&key=${youtubeApiKey}`;
             
-            const searchResponse = await fetch(searchUrl);
-            const searchData = await searchResponse.json();
+            const searchData = await requestYouTube(searchUrl);
             
             if (searchData.items) {
               // Skip the first 2 (already shown as latest)
@@ -372,6 +317,7 @@ serve(async (req) => {
           }
         } catch (e) {
           console.error(`Failed to fetch more videos for ${creator.name}:`, e);
+          throw e;
         }
       }
 
@@ -379,8 +325,7 @@ serve(async (req) => {
       if (allVideos.length > 0) {
         const videoIds = allVideos.map(v => v.videoId).join(',');
         const statsUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${videoIds}&key=${youtubeApiKey}`;
-        const statsResponse = await fetch(statsUrl);
-        const statsData = await statsResponse.json();
+        const statsData = await requestYouTube(statsUrl);
         
         statsData.items?.forEach((item: any) => {
           const video = allVideos.find(v => v.videoId === item.id);
@@ -405,10 +350,11 @@ serve(async (req) => {
     });
 
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Error in youtube-api function:', errorMessage);
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
+    const apiError = error instanceof YouTubeApiError ? error :
+      new YouTubeApiError(500, 'YOUTUBE_INTERNAL_ERROR', 'YouTube data could not be loaded. Please try again later.');
+    console.error('YouTube request failed:', apiError.reason);
+    return new Response(JSON.stringify({ error: apiError.message, code: apiError.reason }), {
+      status: apiError.status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

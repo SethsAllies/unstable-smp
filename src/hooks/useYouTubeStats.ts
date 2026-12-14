@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { invokeYouTube } from '@/lib/youtube';
 
 export interface YouTubeChannel {
   channelId: string;
@@ -67,26 +67,14 @@ export function useYouTubeStats(channelIds: string[]): UseYouTubeStatsResult {
       setError(null);
 
       // Fetch channel info
-      const { data: channelData, error: channelError } = await supabase.functions.invoke('youtube-api', {
-        body: { channelIds, action: 'getChannelInfo' },
-      });
-
-      if (channelError) {
-        throw new Error(channelError.message);
-      }
+      const channelData = await invokeYouTube({ channelIds, action: 'getChannelInfo' });
 
       if (channelData?.channels) {
         setChannels(channelData.channels);
       }
 
       // Fetch latest videos
-      const { data: videoData, error: videoError } = await supabase.functions.invoke('youtube-api', {
-        body: { channelIds, action: 'getLatestVideos' },
-      });
-
-      if (videoError) {
-        throw new Error(videoError.message);
-      }
+      const videoData = await invokeYouTube({ channelIds, action: 'getLatestVideos' });
 
       if (videoData?.videos) {
         setVideos(videoData.videos);

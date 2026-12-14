@@ -228,7 +228,7 @@ const Index = () => {
             <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center"><Play className="w-4 h-4 text-destructive" /></span>
             LATEST VIDEOS
             {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-            {!loading && videos.length > 0 && (
+            {!loading && !error && videos.length > 0 && (
               <span className="text-xs font-normal text-primary ml-2">● LIVE</span>
             )}
           </h2>
@@ -237,6 +237,8 @@ const Index = () => {
               Array.from({ length: 5 }).map((_, i) => (
                 <VideoPreviewSkeleton key={i} />
               ))
+            ) : error ? (
+              <p className="col-span-full text-center text-destructive py-8">{error}</p>
             ) : videos.length > 0 ? (
               videos.slice(0, 5).map((video) => (
                 <LiveVideoPreview key={video.videoId} video={video} />

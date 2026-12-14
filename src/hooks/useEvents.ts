@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeYouTube } from "@/lib/youtube";
 
 export interface SMPEvent {
   id: string;
@@ -141,8 +141,7 @@ export function useEvents(): UseEventsResult {
   const fetchYouTubeVideos = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase.functions.invoke("youtube-api", {
-        body: {
+      const data = await invokeYouTube({
           action: "getLatestVideos",
           channelIds: [
             "@Spokeishere",
@@ -151,18 +150,15 @@ export function useEvents(): UseEventsResult {
             "@FlameFragsMC",
             "@sethsallies",
           ],
-        },
       });
 
-      if (error) {
-        console.error("Error fetching YouTube videos:", error);
-        setError("Failed to fetch live data");
-      } else if (data?.videos) {
+      setError(null);
+      if (data?.videos) {
         setYoutubeVideos(data.videos);
       }
     } catch (err) {
       console.error("Error:", err);
-      setError("Failed to connect to backend");
+      setError(err instanceof Error ? err.message : 'YouTube data is unavailable.');
     } finally {
       setLoading(false);
     }

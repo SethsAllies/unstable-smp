@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Radio, ExternalLink, Clock, Users } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { invokeYouTube } from '@/lib/youtube';
 import { formatDistanceToNow } from 'date-fns';
 
 interface LiveStream {
@@ -40,11 +40,7 @@ export function LiveStreamsSection() {
 
   const fetchLiveStreams = useCallback(async () => {
     try {
-      const { data, error: fetchError } = await supabase.functions.invoke('youtube-api', {
-        body: { action: 'getLiveStreams' },
-      });
-
-      if (fetchError) throw new Error(fetchError.message);
+      const data = await invokeYouTube({ action: 'getLiveStreams' });
 
       if (data?.streams) {
         setStreams(data.streams);
@@ -75,7 +71,7 @@ export function LiveStreamsSection() {
   const upcoming = streams.filter(s => s.isUpcoming);
 
   // Don't render if no streams and not loading
-  if (!loading && streams.length === 0) {
+  if (!loading && !error && streams.length === 0) {
     return (
       <section className="mb-12">
         <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">

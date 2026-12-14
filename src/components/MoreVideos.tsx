@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeYouTube } from "@/lib/youtube";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Loader2, Film } from "lucide-react";
@@ -16,20 +16,18 @@ export function MoreVideos({ initialVideos, channelIds }: MoreVideosProps) {
   const [loaded, setLoaded] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadMore = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("youtube-api", {
-        body: {
+      const data = await invokeYouTube({
           channelIds,
           action: "getMoreVideos",
           maxResults: 10,
           page: loaded ? page + 1 : 1,
-        },
       });
-
-      if (error) throw error;
 
       if (data?.videos) {
         // Filter out videos already shown
@@ -49,6 +47,7 @@ export function MoreVideos({ initialVideos, channelIds }: MoreVideosProps) {
       setLoaded(true);
     } catch (err) {
       console.error("Failed to load more videos:", err);
+      setError(err instanceof Error ? err.message : 'YouTube data is unavailable.');
     } finally {
       setLoading(false);
     }
@@ -56,6 +55,7 @@ export function MoreVideos({ initialVideos, channelIds }: MoreVideosProps) {
 
   return (
     <div className="mt-6">
+      {error && <p role="alert" className="text-sm text-destructive mb-4 text-center">{error}</p>}
       {extraVideos.length > 0 && (
         <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
           {extraVideos.map((video) => (
