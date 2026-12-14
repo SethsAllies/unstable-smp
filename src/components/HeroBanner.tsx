@@ -72,8 +72,7 @@ export function HeroBanner() {
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${isTransitioning ? "opacity-0" : "opacity-100"}`}
         style={{ backgroundImage: `url(${slide.bgImage})` }}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-background/70" />
 
       {/* Content */}
       <div className={`relative z-10 p-8 md:p-12 lg:p-16 min-h-[280px] md:min-h-[340px] flex flex-col justify-center transition-all duration-300 ${isTransitioning ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"}`}>

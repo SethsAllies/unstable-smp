@@ -52,8 +52,7 @@ export function Header({
             alt="Unstable SMP hero background"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+          <div className="absolute inset-0 bg-background/70" />
         </div>
 
         {/* Content */}
@@ -64,7 +63,7 @@ export function Header({
               <span className="text-sm font-semibold text-primary">SEASON 2 NOW LIVE</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight mb-4">
-              <span className="gradient-text font-mojangles">UNSTABLE</span>
+              <span className="solid-text font-mojangles">UNSTABLE</span>
               <br />
               <span className="text-foreground">SMP</span>
             </h1>
@@ -76,7 +75,7 @@ export function Header({
                 href="https://discord.gg/unstableevents"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 gradient-primary rounded-xl text-sm font-semibold text-primary-foreground hover:glow-primary transition-all"
+                className="px-6 py-3 solid-primary rounded-xl text-sm font-semibold text-primary-foreground hover:glow-primary transition-all"
               >
                 JOIN DISCORD
               </a>
@@ -124,7 +123,7 @@ export function Header({
                 to={item.href}
                 className={`px-6 py-3 text-sm font-semibold rounded-xl transition-all ${
                   isActive(item.href)
-                    ? "gradient-primary text-primary-foreground glow-primary"
+                    ? "solid-primary text-primary-foreground glow-primary"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 }`}
               >
@@ -157,7 +156,7 @@ export function Header({
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
                     isActive(item.href)
-                      ? "gradient-primary text-primary-foreground"
+                      ? "solid-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                   }`}
                 >

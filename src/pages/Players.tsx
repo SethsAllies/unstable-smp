@@ -31,7 +31,7 @@ const Players = () => {
         className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${backgroundImages[1]})` }}
       />
-      <div className="fixed inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none" />
+      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
       
       {/* Background Effects */}
       <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
@@ -87,7 +87,7 @@ const Players = () => {
         {/* Player Profiles Grid */}
         <section>
           <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center"><Gamepad2 className="w-4 h-4 text-primary-foreground" /></span>
+            <span className="w-8 h-8 rounded-lg solid-primary flex items-center justify-center"><Gamepad2 className="w-4 h-4 text-primary-foreground" /></span>
             ALL PLAYER PROFILES
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -104,7 +104,7 @@ const Players = () => {
 
         {/* Footer */}
         <footer className="mt-12 text-center glass-card p-8">
-          <p className="text-lg font-bold gradient-text">UNSTABLE SMP DASHBOARD</p>
+          <p className="text-lg font-bold solid-text">UNSTABLE SMP DASHBOARD</p>
           <p className="text-muted-foreground mt-2">
             Data sourced from MCTiers, Fandom Wikis & Community
           </p>

@@ -45,7 +45,7 @@ export function LiveVideoPreview({ video }: LiveVideoPreviewProps) {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={() => setImgError(true)}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-background/60" />
             <button
               onClick={() => setShowEmbed(true)}
               className="absolute inset-0 flex items-center justify-center"

@@ -164,7 +164,7 @@ export default function Events() {
         className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${backgroundImages[2]})` }}
       />
-      <div className="fixed inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none" />
+      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
       <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
 
       <div className="container mx-auto px-4 py-6 relative z-10">

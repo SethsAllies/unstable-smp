@@ -54,7 +54,7 @@ export function Leaderboard({ players: initialPlayers, limit = 10, autoRefresh =
 
   return (
     <div className="glass-card overflow-hidden">
-      <div className="gradient-primary p-4 flex items-center justify-between">
+      <div className="solid-primary p-4 flex items-center justify-between">
         <h2 className="text-sm font-bold text-primary-foreground flex items-center gap-2"><Swords className="w-4 h-4" /> TOP {limit} LEADERBOARD <Swords className="w-4 h-4" /></h2>
         <div className="flex items-center gap-2">
           {autoRefresh && (

@@ -48,7 +48,7 @@ export function VideoPreview({
             alt={title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <div className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center glow-primary">
               <Play className="w-8 h-8 text-primary-foreground fill-current" />
             </div>

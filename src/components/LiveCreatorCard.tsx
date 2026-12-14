@@ -50,7 +50,7 @@ export function LiveCreatorCard({
     if (imageError || !profileImage) {
       // Fallback to initials avatar
       return (
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center ring-2 ring-primary/50 group-hover:ring-primary transition-all">
+        <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center ring-2 ring-primary/50 group-hover:ring-primary transition-all">
           <span className="text-xl font-bold text-white">
             {name.charAt(0).toUpperCase()}
           </span>

@@ -74,7 +74,7 @@ export default function Creators() {
         className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${backgroundImages[0]})` }}
       />
-      <div className="fixed inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none" />
+      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
       <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
 
       <div className="container mx-auto px-4 py-6 relative z-10">
@@ -82,7 +82,7 @@ export default function Creators() {
 
         <div className="mt-8">
           <h1 className="text-2xl font-bold text-foreground mb-2 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
+            <span className="w-8 h-8 rounded-lg solid-primary flex items-center justify-center text-lg">🎬</span>
             OFFICIAL CREATORS
             {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
           </h1>

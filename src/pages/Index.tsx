@@ -107,7 +107,7 @@ const Index = () => {
         className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${backgroundImages[0]})` }}
       />
-      <div className="fixed inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none" />
+      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
       
       {/* Background Effects */}
       <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
@@ -168,7 +168,7 @@ const Index = () => {
         <section id="creators" className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-lg">🎬</span>
+              <span className="w-8 h-8 rounded-lg solid-primary flex items-center justify-center text-lg">🎬</span>
               OFFICIAL CREATORS
               {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
               {!loading && !error && (
@@ -297,7 +297,7 @@ const Index = () => {
 
             <section id="events">
               <div className="glass-card overflow-hidden">
-                <div className="gradient-accent p-4 flex items-center justify-between">
+                <div className="solid-accent p-4 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-foreground">📅 EVENTS</h2>
                   <Link 
                     to="/events" 
@@ -340,7 +340,7 @@ const Index = () => {
 
         {/* Footer */}
         <footer className="mt-12 text-center glass-card p-8">
-          <p className="text-lg font-bold gradient-text">UNSTABLE SMP DASHBOARD</p>
+          <p className="text-lg font-bold solid-text">UNSTABLE SMP DASHBOARD</p>
           <p className="text-muted-foreground mt-2">
             Data sourced from YouTube, Fandom Wikis & Community
           </p>

@@ -6,11 +6,10 @@ export function DiscordBanner() {
       href="https://discord.gg/unstableevents"
       target="_blank"
       rel="noopener noreferrer"
-      className="block relative overflow-hidden rounded-2xl gradient-primary p-[2px] group"
+      className="block relative overflow-hidden rounded-2xl solid-primary p-[2px] group"
     >
       <div className="relative bg-card/95 backdrop-blur-xl rounded-2xl p-6 md:p-8 overflow-hidden">
         {/* Background decoration */}
-        <div className="absolute inset-0 bg-gradient-to-r from-secondary/10 via-transparent to-primary/10" />
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-secondary/10 rounded-full blur-3xl" />
         
@@ -46,7 +45,7 @@ export function DiscordBanner() {
 
           {/* CTA Button */}
           <div className="flex-shrink-0">
-            <div className="px-6 py-3 gradient-primary rounded-xl text-sm font-semibold text-primary-foreground flex items-center gap-2 group-hover:glow-primary transition-all">
+            <div className="px-6 py-3 solid-primary rounded-xl text-sm font-semibold text-primary-foreground flex items-center gap-2 group-hover:glow-primary transition-all">
               JOIN NOW
               <ExternalLink className="w-4 h-4" />
             </div>

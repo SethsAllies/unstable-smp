@@ -29,7 +29,7 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
   return (
     <div className="glass-card-hover p-6 relative group">
       {/* Rank Badge */}
-      <div className="absolute -top-3 -left-3 w-10 h-10 gradient-primary rounded-xl flex items-center justify-center text-sm font-bold text-primary-foreground glow-primary">
+      <div className="absolute -top-3 -left-3 w-10 h-10 solid-primary rounded-xl flex items-center justify-center text-sm font-bold text-primary-foreground glow-primary">
         #{rank}
       </div>
 
