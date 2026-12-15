@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { format } from "date-fns";
@@ -19,32 +20,17 @@ const categoryColors: Record<string, string> = {
   alliance: "bg-secondary/20 text-secondary border-secondary/30",
 };
 
-// Fallback data if DB is empty
-const fallbackEvents: LoreEvent[] = [
-  { id: "1", title: "The Unstable SMP Begins", description: "The server launched and players began exploring the vast world, establishing bases and forming early alliances.", event_date: "2024-01-15", category: "story", image_url: null },
-  { id: "2", title: "The First Great War", description: "Tensions between factions erupted into the first major PvP conflict, reshaping the political landscape of the server.", event_date: "2024-02-20", category: "battle", image_url: null },
-  { id: "3", title: "Discovery of the Ancient Temple", description: "A mysterious temple was discovered deep underground, containing powerful artifacts and cryptic lore about the world's origins.", event_date: "2024-03-10", category: "discovery", image_url: null },
-  { id: "4", title: "The Alliance of Shadows", description: "Several players formed a secret alliance, working together in the shadows to influence events across the server.", event_date: "2024-04-05", category: "alliance", image_url: null },
-  { id: "5", title: "The Ender Dragon Awakens", description: "The Ender Dragon was summoned prematurely, unleashing chaos across all dimensions and forcing former enemies to cooperate.", event_date: "2024-05-18", category: "battle", image_url: null },
-  { id: "6", title: "Season 2 Announcement", description: "With the world forever changed, plans for the next chapter of the Unstable SMP were revealed.", event_date: "2024-06-30", category: "story", image_url: null },
-];
-
 export function LoreTimeline() {
-  const [events, setEvents] = useState<LoreEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: events = [], isPending: loading, error } = useQuery({
+    queryKey: ["lore-events"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("lore_events").select("*").order("event_date", { ascending: false }).order("id").limit(100);
+      if (error) throw error;
+      return data as LoreEvent[];
+    },
+  });
   const [expanded, setExpanded] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("lore_events")
-        .select("*")
-        .order("event_date", { ascending: true });
-      setEvents(data && data.length > 0 ? data : fallbackEvents);
-      setLoading(false);
-    })();
-  }, []);
 
   const displayed = showAll ? events : events.slice(0, 5);
 
@@ -55,6 +41,8 @@ export function LoreTimeline() {
         LORE TIMELINE
       </h2>
 
+      {error && <p role="alert" className="text-destructive">Could not load the lore timeline.</p>}
+      {!loading && !error && events.length === 0 && <p className="text-muted-foreground">No verified lore entries yet.</p>}
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (

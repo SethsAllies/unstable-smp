@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { WikiRefreshControl } from "@/components/WikiRefreshControl";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -105,7 +106,6 @@ export default function Admin() {
   const [pollOptions, setPollOptions] = useState<PollOption[]>([]);
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [loadingData, setLoadingData] = useState(true);
-  const [scraping, setScraping] = useState(false);
 
   const [clDialog, setClDialog] = useState(false);
   const [editingCl, setEditingCl] = useState<ChangelogEntry | null>(null);
@@ -207,16 +207,6 @@ export default function Admin() {
   const deleteNews = async (id: string) => { await supabase.from("news_articles").delete().eq("id", id); toast({ title: "Deleted" }); fetchData(); };
   const openEditNews = (a: NewsArticle) => { setEditingNews(a); setNewsForm({ title: a.title, content: a.content, summary: a.summary || "", category: a.category, thumbnail_url: a.thumbnail_url || "", is_published: a.is_published }); setNewsDialog(true); };
 
-  const scrapeWiki = async () => {
-    setScraping(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("wiki-scraper", { body: { action: "scrape" } });
-      if (error) throw error;
-      toast({ title: "Wiki Scrape Complete", description: `Found ${data?.articlesAdded || 0} new, updated ${data?.articlesUpdated || 0}` });
-      fetchData();
-    } catch (err: any) { toast({ title: "Scrape Failed", description: err.message, variant: "destructive" }); }
-    finally { setScraping(false); }
-  };
 
   if (authLoading) return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
@@ -292,10 +282,10 @@ export default function Admin() {
 
           {/* Wiki */}
           <TabsContent value="wiki">
+            <WikiRefreshControl onUpdated={fetchData} />
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-foreground">Wiki Articles</h2>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={scrapeWiki} disabled={scraping}><RefreshCw className={`w-4 h-4 mr-2 ${scraping ? "animate-spin" : ""}`} />{scraping ? "Scraping..." : "Scrape Wiki"}</Button>
                 <Dialog open={wkDialog} onOpenChange={(o) => { setWkDialog(o); if (!o) { setEditingWk(null); setWkForm({ title: "", summary: "", category: "Episode", url: "", thumbnail: "" }); } }}>
                   <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-2" /> Add Article</Button></DialogTrigger>
                   <DialogContent className="max-h-[90vh] overflow-y-auto">

@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Player, calculateOverallRank, getWinRate, getKDRatio } from "@/data/mockData";
 import { Youtube, Twitter, Instagram } from "lucide-react";
 
@@ -22,6 +24,14 @@ const roleColors = {
 };
 
 export function PlayerCard({ player, rank }: PlayerCardProps) {
+  const { data: biography } = useQuery({
+    queryKey: ["player-biography", player.username],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("players").select("bio").ilike("username", player.username).maybeSingle();
+      if (error) throw error;
+      return data?.bio ?? null;
+    },
+  });
   const overallRank = calculateOverallRank(player);
   const winRate = getWinRate(player);
   const kdRatio = getKDRatio(player);
@@ -132,7 +142,7 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
       )}
 
       {/* Bio */}
-      <p className="text-sm text-muted-foreground mt-4 italic">"{player.bio}"</p>
+      <p className="text-sm text-muted-foreground mt-4 italic">"{biography || player.bio}"</p>
     </div>
   );
 }

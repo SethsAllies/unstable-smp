@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { PlayerCard } from "@/components/PlayerCard";
 import { EventCard } from "@/components/EventCard";
-import { Leaderboard } from "@/components/Leaderboard";
 import { TeamStats } from "@/components/TeamStats";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
@@ -273,13 +272,9 @@ const Index = () => {
 
         {/* Main Content Grid */}
         <div className="grid lg:grid-cols-3 gap-6 mt-12">
-          {/* Left Column - Leaderboard */}
+          {/* Left Column - Player profiles */}
           <div className="lg:col-span-2 space-y-6">
-            <section id="players">
-              <Leaderboard limit={10} autoRefresh={true} />
-            </section>
-
-            <div>
+            <div id="players">
               <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
                 <Gamepad2 className="w-5 h-5 text-primary" /> PLAYER PROFILES
               </h2>

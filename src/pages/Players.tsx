@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Header } from "@/components/Header";
 import { PlayerCard } from "@/components/PlayerCard";
-import { Leaderboard } from "@/components/Leaderboard";
 import { players, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Gamepad2, Search } from "lucide-react";
 
@@ -78,11 +77,6 @@ const Players = () => {
             </div>
           </div>
         </div>
-
-        {/* Leaderboard */}
-        <section className="mb-12">
-          <Leaderboard players={players} />
-        </section>
 
         {/* Player Profiles Grid */}
         <section>

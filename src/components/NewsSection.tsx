@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Newspaper, Loader2, ExternalLink } from "lucide-react";
 
@@ -20,23 +21,15 @@ const categoryStyles: Record<string, string> = {
 };
 
 export function NewsSection() {
-  const [articles, setArticles] = useState<NewsArticle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: articles = [], isPending: loading } = useQuery({
+    queryKey: ["news-articles"],
+    queryFn: async () => {
+      const {data, error} = await supabase.from("news_articles").select("*").eq("is_published", true).order("published_at", {ascending: false}).order("id").limit(6);
+      if (error) throw error;
+      return data as NewsArticle[];
+    },
+  });
   const [expanded, setExpanded] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetch() {
-      const { data } = await supabase
-        .from("news_articles")
-        .select("*")
-        .eq("is_published", true)
-        .order("published_at", { ascending: false })
-        .limit(6);
-      if (data) setArticles(data);
-      setLoading(false);
-    }
-    fetch();
-  }, []);
 
   if (loading) {
     return (

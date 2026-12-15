@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { WikiRefreshControl } from "@/components/WikiRefreshControl";
 import { BookOpen, ExternalLink, Search, Clock, Users, Calendar, Scroll, ChevronRight, X, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,26 +29,17 @@ const categoryColors = {
 };
 
 export function EmbeddedWiki() {
-  const [articles, setArticles] = useState<WikiArticle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: articles = [], isPending: loading, error } = useQuery({
+    queryKey: ["wiki-articles"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("wiki_articles").select("*").order("last_updated", { ascending: false }).order("id").limit(100);
+      if (error) throw error;
+      return data as WikiArticle[];
+    },
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<WikiArticle | null>(null);
-
-  useEffect(() => {
-    async function fetchArticles() {
-      const { data, error } = await supabase
-        .from("wiki_articles")
-        .select("*")
-        .order("last_updated", { ascending: false });
-
-      if (!error && data) {
-        setArticles(data as WikiArticle[]);
-      }
-      setLoading(false);
-    }
-    fetchArticles();
-  }, []);
 
   const categories = ["Episode", "Character", "Event", "Lore"];
 
@@ -83,6 +76,8 @@ export function EmbeddedWiki() {
         </a>
       </div>
 
+      <WikiRefreshControl />
+      {error && <p role="alert" className="text-destructive mb-4">Could not load wiki articles. Please reload to try again.</p>}
       {/* Search and Filters */}
       <div className="glass-card p-4 mb-6">
         <div className="flex flex-col md:flex-row gap-4">
