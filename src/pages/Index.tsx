@@ -23,7 +23,8 @@ import { StatsTrendCharts } from "@/components/StatsTrendCharts";
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
-import { players, events, calculateOverallRank, backgroundImages } from "@/data/mockData";
+import { useEvents } from "@/hooks/useEvents";
+import { players, calculateOverallRank, backgroundImages } from "@/data/mockData";
 import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight, Wrench, Play, Gamepad2 } from "lucide-react";
 
 // Official Creators with channel IDs
@@ -73,6 +74,7 @@ const dashboardCreator = {
 };
 
 const Index = () => {
+  const { events } = useEvents({ includeYouTube: false });
   const sortedPlayers = [...players].sort(
     (a, b) => calculateOverallRank(b) - calculateOverallRank(a)
   );

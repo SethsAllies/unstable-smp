@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { WikiRefreshControl } from "@/components/WikiRefreshControl";
+import { SiteContentManagement } from "@/components/admin/SiteContentManagement";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -45,6 +46,7 @@ import {
   BarChart3,
   FileText,
   Users,
+  LayoutTemplate,
 } from "lucide-react";
 import { PlayerManagement } from "@/components/admin/PlayerManagement";
 import { Link } from "react-router-dom";
@@ -234,14 +236,20 @@ export default function Admin() {
           </div>
         </div>
 
-        <Tabs defaultValue="changelog">
-          <TabsList className="mb-6 flex-wrap">
+        <Tabs defaultValue="website">
+          <TabsList className="mb-6 flex-wrap h-auto">
+            <TabsTrigger value="website" className="gap-2"><LayoutTemplate className="w-4 h-4" /> Website & AI</TabsTrigger>
             <TabsTrigger value="changelog" className="gap-2"><Newspaper className="w-4 h-4" /> Changelog</TabsTrigger>
             <TabsTrigger value="wiki" className="gap-2"><BookOpen className="w-4 h-4" /> Wiki</TabsTrigger>
             <TabsTrigger value="polls" className="gap-2"><BarChart3 className="w-4 h-4" /> Polls</TabsTrigger>
             <TabsTrigger value="news" className="gap-2"><FileText className="w-4 h-4" /> News</TabsTrigger>
             <TabsTrigger value="players" className="gap-2"><Users className="w-4 h-4" /> Players</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="website" className="space-y-8">
+            <WikiRefreshControl onUpdated={fetchData} />
+            <SiteContentManagement />
+          </TabsContent>
 
           {/* Changelog */}
           <TabsContent value="changelog">
@@ -282,7 +290,6 @@ export default function Admin() {
 
           {/* Wiki */}
           <TabsContent value="wiki">
-            <WikiRefreshControl onUpdated={fetchData} />
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-foreground">Wiki Articles</h2>
               <div className="flex gap-2">

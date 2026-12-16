@@ -7,6 +7,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { GlobalSearch } from "./GlobalSearch";
 import { Notification } from "@/hooks/useNotifications";
 import { useAuth } from "@/hooks/useAuth";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 const navItems = [
   { label: "HOME", href: "/" },
@@ -32,6 +33,7 @@ export function Header({
   onClearNotifications = () => {}
 }: HeaderProps) {
   const { user, signOut } = useAuth();
+  const { content } = useSiteContent();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
@@ -45,7 +47,7 @@ export function Header({
     <header className="relative z-50">
       {/* Hero Section */}
       <div className="relative overflow-hidden rounded-3xl mb-8">
-        {/* Background Image with Gradient Overlay */}
+        {/* Background image with a solid overlay */}
         <div className="absolute inset-0">
           <img
             src={heroBg}
@@ -60,7 +62,7 @@ export function Header({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 backdrop-blur-sm rounded-full mb-6">
               <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span className="text-sm font-semibold text-primary">SEASON 2 NOW LIVE</span>
+              <span className="text-sm font-semibold text-primary">{content.seasonSubtitle}</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight mb-4">
               <span className="solid-text font-mojangles">UNSTABLE</span>
@@ -68,7 +70,7 @@ export function Header({
               <span className="text-foreground">SMP</span>
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground mb-8">
-              The ultimate Minecraft content series. Track stats, watch events, and follow the chaos.
+              {content.headerDescription}
             </p>
             <div className="flex flex-wrap gap-4">
               <a

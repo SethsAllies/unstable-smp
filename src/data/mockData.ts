@@ -289,14 +289,14 @@ export const players: Player[] = [
 export const events: Event[] = [
   {
     id: "1",
-    name: "Season 2: The Forgotten Dimension",
+    name: "Season 3",
     type: "Lore",
-    date: "2026-01-15",
+    date: "2026-12-16",
     participants: ["SpokeIsHere", "ParrotX2", "Wemmbu", "FlameFrags", "Seth"],
     winners: [],
-    description: "Season 2 premiere - Exploring dimensions beyond the known world",
-    rewards: "Season 2 Exclusive Items",
-    status: "Upcoming",
+    description: "Season 3 is the current chapter of Unstable SMP. Follow the latest stories, players, and events.",
+    rewards: "Season 3 story and lore",
+    status: "Live",
   },
   {
     id: "2",
@@ -534,8 +534,8 @@ export const wikiArticles: WikiArticle[] = [
 export const newsItems = [
   {
     id: "news-1",
-    title: "Season 2 Premiere This Week!",
-    content: "After the epic Season 1 finale, Unstable Universe Season 2 launches December 15, 2025 with new dimensions.",
+    title: "Season 3 Is Now Live",
+    content: "Season 3 is the current chapter of Unstable SMP. Follow the latest stories, players, and events.",
     date: "Dec 14, 2025",
     type: "announcement",
   },

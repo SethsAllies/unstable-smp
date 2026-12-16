@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { invokeYouTube } from "@/lib/youtube";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 export interface SMPEvent {
   id: string;
@@ -17,18 +18,6 @@ export interface SMPEvent {
 
 // Current and upcoming Unstable SMP events - dates are kept current
 const KNOWN_EVENTS: SMPEvent[] = [
-  {
-    id: "season2-premiere",
-    name: "Season 2: The Forgotten Dimension",
-    type: "Lore",
-    date: "2026-01-15",
-    participants: ["SpokeIsHere", "ParrotX2", "Wemmbu", "FlameFrags", "Seth"],
-    winners: [],
-    description: "Season 2 premiere - Exploring dimensions beyond the known world",
-    rewards: "Season 2 Exclusive Items",
-    status: "Upcoming",
-    source: "manual",
-  },
   {
     id: "kings-tournament",
     name: "The King's Tournament",
@@ -133,12 +122,17 @@ export interface UseEventsResult {
   refetch: () => void;
 }
 
-export function useEvents(): UseEventsResult {
-  const [loading, setLoading] = useState(true);
+export function useEvents({ includeYouTube = true }: { includeYouTube?: boolean } = {}): UseEventsResult {
+  const { content } = useSiteContent();
+  const [loading, setLoading] = useState(includeYouTube);
   const [error, setError] = useState<string | null>(null);
   const [youtubeVideos, setYoutubeVideos] = useState<any[]>([]);
 
   const fetchYouTubeVideos = async () => {
+    if (!includeYouTube) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const data = await invokeYouTube({
@@ -169,12 +163,24 @@ export function useEvents(): UseEventsResult {
     // Refresh every 5 minutes
     const interval = setInterval(fetchYouTubeVideos, 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [includeYouTube]);
 
   // Combine and process events with real-time YouTube data
   const processedEvents = useMemo(() => {
     const now = new Date();
-    const allEvents = [...KNOWN_EVENTS, ...COMPLETED_EVENTS];
+    const currentSeason: SMPEvent = {
+      id: "current-season",
+      name: content.seasonTitle,
+      type: "Lore",
+      date: content.seasonDate,
+      participants: ["SpokeIsHere", "ParrotX2", "Wemmbu", "FlameFrags", "Seth"],
+      winners: [],
+      description: content.seasonDescription,
+      rewards: `${content.currentSeason} story and lore`,
+      status: content.seasonStatus,
+      source: "manual",
+    };
+    const allEvents = [currentSeason, ...KNOWN_EVENTS, ...COMPLETED_EVENTS];
 
     return allEvents.map((event) => {
       const eventDate = new Date(event.date);
@@ -192,7 +198,9 @@ export function useEvents(): UseEventsResult {
       // Determine status based on date and video activity
       let status: "Upcoming" | "Live" | "Completed" = event.status;
       
-      if (event.status !== "Completed") {
+      if (event.id === "current-season") {
+        status = content.seasonStatus;
+      } else if (event.status !== "Completed") {
         const timeDiff = eventDate.getTime() - now.getTime();
         const hoursUntil = timeDiff / (1000 * 60 * 60);
         
@@ -215,7 +223,7 @@ export function useEvents(): UseEventsResult {
         }),
       };
     });
-  }, [youtubeVideos]);
+  }, [youtubeVideos, content]);
 
   const liveEvents = useMemo(
     () => processedEvents.filter((e) => e.status === "Live"),

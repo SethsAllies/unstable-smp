@@ -100,6 +100,52 @@ export type Database = {
           },
         ]
       }
+      hero_slides: {
+        Row: {
+          accent: string
+          created_at: string
+          description: string
+          id: string
+          image_url: string
+          is_active: boolean
+          sort_order: number
+          source_revision: string | null
+          source_url: string | null
+          subtitle: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string
+          created_at?: string
+          description: string
+          id?: string
+          image_url: string
+          is_active?: boolean
+          sort_order?: number
+          source_revision?: string | null
+          source_url?: string | null
+          subtitle: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          accent?: string
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          sort_order?: number
+          source_revision?: string | null
+          source_url?: string | null
+          subtitle?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lore_events: {
         Row: {
           category: string
@@ -385,6 +431,31 @@ export type Database = {
           is_active?: boolean
           poll_type?: string
           question?: string
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          key: string
+          source_revision: string | null
+          source_url: string | null
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          source_revision?: string | null
+          source_url?: string | null
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          source_revision?: string | null
+          source_url?: string | null
+          updated_at?: string
+          value?: NonNullable<Json>
         }
         Relationships: []
       }

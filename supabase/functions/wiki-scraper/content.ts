@@ -16,3 +16,30 @@ export function biographyTarget(title: string, players: {id: string; username: s
 export function revisionDescription(summary: string, url: string) {
   return `${summary}\n\nSource: ${url}\nTimeline date is the wiki revision date, not the date of the story event.`;
 }
+
+export interface RefreshHomepage {
+  currentSeason: string;
+  seasonTitle: string;
+  seasonSubtitle: string;
+  seasonDescription: string;
+  headerDescription: string;
+  seasonStatus: "Upcoming" | "Live" | "Completed";
+  seasonDate: string;
+}
+
+// The owner confirmed that the current season is called only "Season 3".
+// AI may improve descriptions, but cannot restore older seasons or invent a subtitle/date.
+export function preserveSeasonThree(candidate: RefreshHomepage, current: RefreshHomepage): RefreshHomepage {
+  const oldSeason = /season\s*[12]\b/i;
+  return {
+    ...candidate,
+    currentSeason: "Season 3",
+    seasonTitle: "Season 3",
+    seasonSubtitle: oldSeason.test(candidate.seasonSubtitle) || !/season\s*3/i.test(candidate.seasonSubtitle)
+      ? "SEASON 3 NOW LIVE"
+      : candidate.seasonSubtitle,
+    seasonDescription: oldSeason.test(candidate.seasonDescription) ? current.seasonDescription : candidate.seasonDescription,
+    seasonStatus: "Live",
+    seasonDate: current.seasonDate,
+  };
+}

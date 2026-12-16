@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Clock, Calendar, Zap } from "lucide-react";
-import { events } from "@/data/mockData";
+import { useEvents, type SMPEvent } from "@/hooks/useEvents";
 
 function getTimeRemaining(targetDate: string) {
   const diff = new Date(targetDate).getTime() - Date.now();
@@ -25,7 +25,7 @@ function CountdownUnit({ value, label }: { value: number; label: string }) {
   );
 }
 
-function EventCountdownCard({ event }: { event: typeof events[0] }) {
+function EventCountdownCard({ event }: { event: SMPEvent }) {
   const [remaining, setRemaining] = useState(getTimeRemaining(event.date));
 
   useEffect(() => {
@@ -73,6 +73,7 @@ function EventCountdownCard({ event }: { event: typeof events[0] }) {
 }
 
 export function EventCountdowns() {
+  const { events } = useEvents({ includeYouTube: false });
   const upcomingEvents = events
     .filter((e) => e.status === "Upcoming" && getTimeRemaining(e.date))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());

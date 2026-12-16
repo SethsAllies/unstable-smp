@@ -37,7 +37,7 @@ export function WikiRefreshControl({ onUpdated }: { onUpdated?: () => void }) {
         if (event.error) failure = `${event.error}${event.savedRecords ? ` ${event.savedRecords} records were saved before the failure; review them before retrying.` : ""}`;
         if (event.success) {
           success = true;
-          setStatus(`Updated ${event.articlesAdded + event.articlesUpdated} wiki articles, ${event.newsUpdated} news summaries, ${event.biographiesUpdated} biographies, and ${event.loreUpdated} timeline entries.`);
+          setStatus(`Updated homepage content, ${event.heroUpdated || 0} hero slides, ${event.articlesAdded + event.articlesUpdated} wiki articles, ${event.newsUpdated} news summaries, ${event.biographiesUpdated} biographies, and ${event.loreUpdated} timeline entries.`);
         }
       };
       while (true) {
@@ -51,6 +51,9 @@ export function WikiRefreshControl({ onUpdated }: { onUpdated?: () => void }) {
       await client.invalidateQueries({queryKey: ["news-articles"]});
       await client.invalidateQueries({queryKey: ["lore-events"]});
       await client.invalidateQueries({queryKey: ["player-biography"]});
+      await client.invalidateQueries({queryKey: ["site-content"]});
+      await client.invalidateQueries({queryKey: ["hero-slides"]});
+      await client.invalidateQueries({queryKey: ["admin-hero-slides"]});
       onUpdated?.();
       if (failure) throw new Error(failure);
       if (!success) throw new Error("The refresh ended without confirmation. Review saved information before retrying.");
@@ -60,10 +63,10 @@ export function WikiRefreshControl({ onUpdated }: { onUpdated?: () => void }) {
   });
   if (!isAdmin) return null;
   return <div className="glass-card p-4 mb-6 space-y-3">
-    <p className="text-sm text-muted-foreground">Search the Unstable Universe wiki and update articles, news summaries, existing player biographies, and the lore timeline. Uses workspace AI credits. Timeline revisions are labeled separately from story dates.</p>
+    <p className="text-sm text-muted-foreground">Search the Unstable Universe wiki and update editable homepage content, hero slides, articles, news summaries, existing player biographies, and the lore timeline. Season 3 remains the current season. Uses workspace AI credits; timeline revisions are labeled separately from story dates.</p>
     <div className="flex flex-col sm:flex-row gap-3">
       <Input aria-label="Wiki refresh search" placeholder="Optional wiki topic; leave blank for recent revisions" maxLength={120} value={query} onChange={e => setQuery(e.target.value)} disabled={refresh.isPending} />
-      <Button onClick={() => refresh.mutate()} disabled={refresh.isPending}><Sparkles className="w-4 h-4 mr-2" />{refresh.isPending ? "Refreshing information…" : "AI Search & Refresh"}</Button>
+      <Button onClick={() => refresh.mutate()} disabled={refresh.isPending}><Sparkles className="w-4 h-4 mr-2" />{refresh.isPending ? "Refreshing website…" : "AI Search & Site Refresh"}</Button>
     </div>
     {status && <p role="status" className={`text-sm ${refresh.isError ? "text-destructive" : "text-muted-foreground"}`}>{status}</p>}
   </div>;
