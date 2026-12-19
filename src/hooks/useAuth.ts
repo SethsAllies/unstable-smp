@@ -8,46 +8,32 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
-
-        if (currentUser) {
-          const { data } = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", currentUser.id)
-            .eq("role", "admin")
-            .maybeSingle();
-          setIsAdmin(!!data);
-        } else {
-          setIsAdmin(false);
-        }
-        setLoading(false);
-      }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const currentUser = session?.user ?? null;
+    let active = true;
+    let revision = 0;
+    const applySession = (currentUser: User | null) => {
+      const request = ++revision;
       setUser(currentUser);
-      if (currentUser) {
-        supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", currentUser.id)
-          .eq("role", "admin")
-          .maybeSingle()
-          .then(({ data }) => {
-            setIsAdmin(!!data);
-            setLoading(false);
-          });
-      } else {
-        setLoading(false);
-      }
+      setIsAdmin(false);
+      if (!currentUser) { setLoading(false); return; }
+      setLoading(true);
+      // Leave the auth callback before requesting data: awaiting it there can
+      // deadlock the client's session lock and leave admin pages loading forever.
+      window.setTimeout(async () => {
+        const { data, error } = await supabase.rpc("has_role", { _user_id: currentUser.id, _role: "admin" });
+        if (active && request === revision) {
+          setIsAdmin(!error && data === true);
+          setLoading(false);
+        }
+      }, 0);
+    };
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session?.user ?? null);
+    });
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (active) applySession(error ? null : session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    return () => { active = false; revision++; subscription.unsubscribe(); };
   }, []);
 
   const signOut = async () => {

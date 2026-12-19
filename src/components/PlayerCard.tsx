@@ -24,10 +24,12 @@ const roleColors = {
 };
 
 export function PlayerCard({ player, rank }: PlayerCardProps) {
+  const canonicalNames: Record<string, string> = { spokeishere: "spokeishere", parrotx2: "parrotx2", wemmbu: "wemmbumc", flamefrags: "flamefragsmc", ashswag: "ashswag" };
+  const biographyUsername = canonicalNames[player.displayName.toLowerCase()] || player.username;
   const { data: biography } = useQuery({
-    queryKey: ["player-biography", player.username],
+    queryKey: ["player-biography", biographyUsername],
     queryFn: async () => {
-      const { data, error } = await supabase.from("players").select("bio").ilike("username", player.username).maybeSingle();
+      const { data, error } = await supabase.from("players").select("bio").ilike("username", biographyUsername).maybeSingle();
       if (error) throw error;
       return data?.bio ?? null;
     },

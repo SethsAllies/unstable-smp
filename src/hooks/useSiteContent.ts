@@ -38,7 +38,7 @@ export function useSiteContent() {
 
   return {
     content: homepageQuery.data || parseHomepageContent(null),
-    slides: heroQuery.data?.length ? heroQuery.data : DEFAULT_HERO_SLIDES,
+    slides: heroQuery.data ?? DEFAULT_HERO_SLIDES,
     loading: homepageQuery.isPending || heroQuery.isPending,
     error: homepageQuery.error || heroQuery.error,
   };

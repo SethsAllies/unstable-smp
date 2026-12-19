@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import type { HeroSlide, HomepageContent } from "@/lib/siteContent";
+import { homepageContentSchema, type HeroSlide, type HomepageContent } from "@/lib/siteContent";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,10 +48,15 @@ export function SiteContentManagement() {
   };
 
   const saveHomepage = async () => {
+    const parsed = homepageContentSchema.safeParse(form);
+    if (!parsed.success) {
+      toast({ title: "Check homepage fields", description: "Complete all text fields and choose a valid season date.", variant: "destructive" });
+      return;
+    }
     setSavingContent(true);
     const { error } = await supabase.from("site_content").upsert({
       key: "homepage",
-      value: form,
+      value: parsed.data,
       source_url: null,
       source_revision: null,
       updated_at: new Date().toISOString(),
@@ -70,8 +75,16 @@ export function SiteContentManagement() {
   };
 
   const saveSlide = async (slide: HeroSlide) => {
+    let imageUrl: URL;
+    try { imageUrl = new URL(slide.image_url); } catch { toast({ title: "Enter a valid image URL", variant: "destructive" }); return; }
+    if (!["http:", "https:"].includes(imageUrl.protocol) || !slide.title.trim() || !slide.description.trim() || !Number.isInteger(slide.sort_order) || slide.sort_order < 0) {
+      toast({ title: "Check banner fields", description: "Enter a title, description, web image URL, and non-negative whole-number order.", variant: "destructive" });
+      return;
+    }
     setSavingSlide(slide.id);
     const { error } = await supabase.from("hero_slides").update({
+      source_url: null,
+      source_revision: null,
       title: slide.title.trim(),
       subtitle: slide.subtitle.trim(),
       description: slide.description.trim(),

@@ -77,6 +77,6 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
 ];
 
 export function parseHomepageContent(value: unknown): HomepageContent {
-  const parsed = homepageContentSchema.safeParse(value);
+  const parsed = homepageContentSchema.safeParse({ ...DEFAULT_HOMEPAGE_CONTENT, ...(value && typeof value === "object" && !Array.isArray(value) ? value : {}) });
   return parsed.success ? parsed.data : DEFAULT_HOMEPAGE_CONTENT;
 }

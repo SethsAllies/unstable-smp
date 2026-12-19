@@ -9,9 +9,14 @@ export function articleText(html: string) {
     .filter(p => p.length > 70 && !/fanart|artist\/CC|Disclaimer:|third.party website/i.test(p))
     .join("\n").slice(0, 7000);
 }
+// Explicit aliases only: never fuzzy-match unrelated SMP players.
+const wikiAliases: Record<string, string> = { wemmbumc: "Wemmbu", flamefragsmc: "FlameFrags", ashswag: "ashswagg" };
+export function rosterWikiTitle(player: {username: string; display_name: string}) {
+  return wikiAliases[player.username.toLowerCase()] || player.display_name;
+}
 export function biographyTarget(title: string, players: {id: string; username: string; display_name: string}[]) {
   const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return players.find(p => normalize(p.username) === normalize(title) || normalize(p.display_name) === normalize(title));
+  return players.find(p => normalize(p.username) === normalize(title) || normalize(p.display_name) === normalize(title) || normalize(rosterWikiTitle(p)) === normalize(title));
 }
 export function revisionDescription(summary: string, url: string) {
   return `${summary}\n\nSource: ${url}\nTimeline date is the wiki revision date, not the date of the story event.`;
@@ -35,9 +40,7 @@ export function preserveSeasonThree(candidate: RefreshHomepage, current: Refresh
     ...candidate,
     currentSeason: "Season 3",
     seasonTitle: "Season 3",
-    seasonSubtitle: oldSeason.test(candidate.seasonSubtitle) || !/season\s*3/i.test(candidate.seasonSubtitle)
-      ? "SEASON 3 NOW LIVE"
-      : candidate.seasonSubtitle,
+    seasonSubtitle: "SEASON 3 NOW LIVE",
     seasonDescription: oldSeason.test(candidate.seasonDescription) ? current.seasonDescription : candidate.seasonDescription,
     seasonStatus: "Live",
     seasonDate: current.seasonDate,
