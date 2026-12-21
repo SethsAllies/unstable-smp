@@ -1,9 +1,25 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  Clapperboard,
+  Gamepad2,
+  Loader2,
+  Play,
+  Radio,
+  RefreshCw,
+  Sparkles,
+  Trophy,
+  Users,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { Header } from "@/components/Header";
-import { PlayerCard } from "@/components/PlayerCard";
-import { EventCard } from "@/components/EventCard";
-import { TeamStats } from "@/components/TeamStats";
+import { HeroBanner } from "@/components/HeroBanner";
+import { Reveal } from "@/components/Reveal";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
 import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPreview";
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
@@ -12,22 +28,18 @@ import { DiscordBanner } from "@/components/DiscordBanner";
 import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { WhatsNew } from "@/components/WhatsNew";
-import { HeroBanner } from "@/components/HeroBanner";
 import { CommunityPolls } from "@/components/CommunityPolls";
 import { EventCountdowns } from "@/components/EventCountdowns";
 import { NewsSection } from "@/components/NewsSection";
 import { FanArtGallery } from "@/components/FanArtGallery";
 import { LoreTimeline } from "@/components/LoreTimeline";
 import { StatsTrendCharts } from "@/components/StatsTrendCharts";
-
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useEvents } from "@/hooks/useEvents";
-import { players, calculateOverallRank, backgroundImages } from "@/data/mockData";
-import { Users, Calendar, Zap, Trophy, Loader2, RefreshCw, ChevronRight, Wrench, Play, Gamepad2 } from "lucide-react";
+import { players } from "@/data/mockData";
 
-// Official Creators with channel IDs
 const liveCreators = [
   {
     name: "SpokeIsHere",
@@ -47,14 +59,14 @@ const liveCreators = [
   },
   {
     name: "Wemmbu",
-    username: "wemmbu",
+    username: "wemmbumc",
     channelId: CREATOR_CHANNEL_IDS.Wemmbu,
     youtube: "https://www.youtube.com/@wemmbumc",
     role: "Lore Master",
   },
   {
     name: "FlameFrags",
-    username: "flamefrags",
+    username: "flamefragsmc",
     channelId: CREATOR_CHANNEL_IDS.FlameFrags,
     youtube: "https://www.youtube.com/@FlameFragsMC",
     twitter: "https://x.com/flamefrags",
@@ -63,7 +75,6 @@ const liveCreators = [
   },
 ];
 
-// Dashboard Creator
 const dashboardCreator = {
   name: "Seth",
   username: "alliedseth",
@@ -73,281 +84,273 @@ const dashboardCreator = {
   role: "Dashboard Creator",
 };
 
-const Index = () => {
-  const { events } = useEvents({ includeYouTube: false });
-  const sortedPlayers = [...players].sort(
-    (a, b) => calculateOverallRank(b) - calculateOverallRank(a)
+interface HomeChapterProps {
+  id: string;
+  number: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}
+
+function HomeChapter({ id, number, eyebrow, title, description, children }: HomeChapterProps) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
+      <Reveal>
+        <div className="grid gap-5 border-t border-border/70 pt-8 md:grid-cols-[0.75fr_1.25fr] md:items-end">
+          <div>
+            <p className="font-mojangles text-xs tracking-[0.18em] text-primary">{number} / {eyebrow}</p>
+            <h2 id={`${id}-title`} className="mt-3 max-w-xl font-mojangles text-3xl leading-tight text-foreground md:text-4xl">{title}</h2>
+          </div>
+          <p className="max-w-xl text-sm leading-6 text-muted-foreground md:justify-self-end md:text-base">{description}</p>
+        </div>
+      </Reveal>
+      <div className="mt-10 space-y-10">{children}</div>
+    </section>
   );
+}
 
-  const liveEvents = events.filter((e) => e.status === "Live");
-  const upcomingEvents = events.filter((e) => e.status === "Upcoming");
-  const completedEvents = events.filter((e) => e.status === "Completed");
-
-  // Fetch live YouTube stats with auto-refresh
+const Index = () => {
+  const { events, liveEvents, upcomingEvents } = useEvents({ includeYouTube: false });
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, videos, loading, error, refetch, lastUpdated } = useYouTubeStats(channelIds);
-
-  // Notification system for new videos and live streams
-  const { 
-    notifications, 
-    unreadCount, 
-    markAsRead, 
-    markAllAsRead, 
-    clearNotifications 
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    clearNotifications,
   } = useNotifications(videos);
 
-  // Helper to find channel data for a creator using improved matching
-  const getChannelData = (creator: { name: string; channelId: string }) => {
-    return findChannelByName(channels, creator.name);
-  };
+  const getChannelData = (creator: { name: string }) => findChannelByName(channels, creator.name);
+
+  const stats = [
+    { label: "ROSTER PROFILES", value: players.length, icon: Users, iconClass: "text-primary", boxClass: "bg-primary/15" },
+    { label: "TRACKED EVENTS", value: events.length, icon: CalendarDays, iconClass: "text-secondary", boxClass: "bg-secondary/15" },
+    { label: "LIVE CHAPTERS", value: liveEvents.length, icon: Zap, iconClass: "text-destructive", boxClass: "bg-destructive/15" },
+    { label: "UPCOMING EVENTS", value: upcomingEvents.length, icon: Trophy, iconClass: "text-accent", boxClass: "bg-accent/15" },
+  ];
+
+  const discoveryLinks = [
+    { to: "/players", icon: Gamepad2, title: "PLAYER PROFILES", copy: "Meet the roster, factions, and the people shaping Season 3.", color: "text-primary", bg: "bg-primary/15" },
+    { to: "/events", icon: CalendarDays, title: "EVENT ARCHIVE", copy: "Revisit tournaments, wars, challenges, and turning points.", color: "text-accent", bg: "bg-accent/15" },
+    { to: "#wiki", icon: BookOpen, title: "UNSTABLE WIKI", copy: "Follow the characters and lore behind every alliance.", color: "text-secondary", bg: "bg-secondary/15" },
+  ];
 
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Background Image */}
-      <div 
-        className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
-        style={{ backgroundImage: `url(${backgroundImages[0]})` }}
-      />
-      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
-      
-      {/* Background Effects */}
-      <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
-      <div className="fixed top-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed bottom-0 right-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="home-page relative min-h-screen overflow-hidden bg-background">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
+        <div className="absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute -left-56 top-[45%] h-[30rem] w-[30rem] rounded-full bg-secondary/10 blur-3xl" />
+        <div className="absolute bottom-0 right-[15%] h-72 w-72 rounded-full bg-accent/5 blur-3xl" />
+      </div>
 
-      <div className="container mx-auto px-4 py-6 relative z-10">
-        <Header 
+      <a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-transform focus:translate-y-0">
+        Skip to content
+      </a>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+        <Header
           notifications={notifications}
           unreadCount={unreadCount}
           onMarkAsRead={markAsRead}
           onMarkAllAsRead={markAllAsRead}
           onClearNotifications={clearNotifications}
+          showHero={false}
+          showStatusBar={false}
         />
-
-        {/* Push Notification Banner */}
         <PushNotificationBanner />
 
-        {/* Hero Banner */}
-        <HeroBanner />
+        <main id="main-content" className="space-y-24 md:space-y-32">
+          <HeroBanner />
 
-        {/* Discord Banner */}
-        <section className="mb-12">
-          <DiscordBanner />
-        </section>
-
-        {/* What's New */}
-        <WhatsNew />
-
-        {/* Event Countdowns */}
-        <EventCountdowns />
-
-        {/* News & Updates */}
-        <NewsSection />
-
-        {/* Community Polls */}
-        <CommunityPolls />
-
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-          {[
-            { label: "TOTAL PLAYERS", value: players.length, icon: Users, color: "primary" },
-            { label: "TOTAL EVENTS", value: events.length, icon: Calendar, color: "secondary" },
-            { label: "LIVE EVENTS", value: liveEvents.length, icon: Zap, color: "destructive" },
-            { label: "UPCOMING", value: upcomingEvents.length, icon: Trophy, color: "accent" },
-          ].map((stat) => (
-            <div key={stat.label} className="glass-card-hover p-6 text-center group">
-              <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-${stat.color}/20 flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                <stat.icon className={`w-6 h-6 text-${stat.color}`} />
-              </div>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Creators Section with Live Stats */}
-        <section id="creators" className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg solid-primary flex items-center justify-center text-lg">🎬</span>
-              OFFICIAL CREATORS
-              {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-              {!loading && !error && (
-                <span className="text-xs font-normal text-primary ml-2">● LIVE STATS</span>
-              )}
-            </h2>
-            <div className="flex items-center gap-2">
-              {lastUpdated && (
-                <span className="text-xs text-muted-foreground">
-                  Updated {lastUpdated.toLocaleTimeString()}
-                </span>
-              )}
-              <button
-                onClick={refetch}
-                disabled={loading}
-                className="p-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors disabled:opacity-50"
-                title="Refresh stats"
-              >
-                <RefreshCw className={`w-4 h-4 text-muted-foreground ${loading ? 'animate-spin' : ''}`} />
-              </button>
-            </div>
-          </div>
-          {error && (
-            <p className="text-sm text-destructive mb-4">Failed to load live stats: {error}</p>
-          )}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {liveCreators.map((creator) => (
-              <LiveCreatorCard 
-                key={creator.username} 
-                {...creator}
-                channelData={getChannelData(creator)}
-                loading={loading}
-              />
-            ))}
-          </div>
-
-          {/* Dashboard Creator */}
-          <h2 className="text-xl font-bold text-foreground mt-10 mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center"><Wrench className="w-4 h-4 text-secondary" /></span>
-            DASHBOARD CREATOR
-          </h2>
-          <div className="max-w-sm">
-            <LiveCreatorCard 
-              {...dashboardCreator}
-              channelData={getChannelData(dashboardCreator)}
-              loading={loading}
-            />
-          </div>
-        </section>
-
-        {/* Live Streams Section */}
-        <LiveStreamsSection />
-
-        {/* Latest Videos with Live Data */}
-        <section className="mb-12">
-          <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-destructive/20 flex items-center justify-center"><Play className="w-4 h-4 text-destructive" /></span>
-            LATEST VIDEOS
-            {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-            {!loading && !error && videos.length > 0 && (
-              <span className="text-xs font-normal text-primary ml-2">● LIVE</span>
-            )}
-          </h2>
-          <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {loading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <VideoPreviewSkeleton key={i} />
-              ))
-            ) : error ? (
-              <p className="col-span-full text-center text-destructive py-8">{error}</p>
-            ) : videos.length > 0 ? (
-              videos.slice(0, 5).map((video) => (
-                <LiveVideoPreview key={video.videoId} video={video} />
-              ))
-            ) : (
-              <p className="col-span-full text-center text-muted-foreground py-8">
-                No videos available
-              </p>
-            )}
-          </div>
-          {!loading && videos.length > 0 && (
-            <MoreVideos initialVideos={videos} channelIds={channelIds} />
-          )}
-        </section>
-
-        {/* Lore Timeline */}
-        <LoreTimeline />
-
-        {/* Stats & Trends */}
-        <StatsTrendCharts />
-
-        {/* Fan Art Gallery */}
-        <FanArtGallery />
-
-        {/* How to Join Section */}
-        <HowToJoin />
-
-        {/* Embedded Wiki Section */}
-        <section id="wiki">
-          <EmbeddedWiki />
-        </section>
-
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-3 gap-6 mt-12">
-          {/* Left Column - Player profiles */}
-          <div className="lg:col-span-2 space-y-6">
-            <div id="players">
-              <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                <Gamepad2 className="w-5 h-5 text-primary" /> PLAYER PROFILES
-              </h2>
-              <div className="grid md:grid-cols-2 gap-4">
-                {sortedPlayers.slice(0, 4).map((player, index) => (
-                  <PlayerCard key={player.id} player={player} rank={index + 1} />
+          <Reveal>
+            <section aria-label="Unstable SMP at a glance" className="glass-card relative overflow-hidden p-3 md:p-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {stats.map((stat, index) => (
+                  <div key={stat.label} className="group rounded-2xl border border-transparent p-4 transition-all hover:border-border/70 hover:bg-muted/30 md:p-5" style={{ animationDelay: `${index * 70}ms` }}>
+                    <div className="flex items-center gap-3">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.boxClass} transition-transform group-hover:-rotate-6 group-hover:scale-110`}>
+                        <stat.icon className={`h-5 w-5 ${stat.iconClass}`} />
+                      </div>
+                      <div>
+                        <p className="font-mojangles text-3xl leading-none text-foreground">{stat.value}</p>
+                        <p className="mt-1.5 text-[10px] tracking-wider text-muted-foreground">{stat.label}</p>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
-            </div>
-          </div>
-
-          {/* Right Column - Teams & Events */}
-          <div className="space-y-6">
-            <section id="teams">
-              <TeamStats />
             </section>
+          </Reveal>
 
-            <section id="events">
-              <div className="glass-card overflow-hidden">
-                <div className="solid-accent p-4 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-foreground">📅 EVENTS</h2>
-                  <Link 
-                    to="/events" 
-                    className="text-xs text-primary hover:underline flex items-center gap-1"
-                  >
-                    View All <ChevronRight className="w-3 h-3" />
-                  </Link>
-                </div>
-                <div className="p-4 space-y-4">
-                  {liveEvents.length > 0 && (
-                    <div>
-                      <h3 className="text-xs font-bold text-primary mb-3 flex items-center gap-2">
-                        <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                        HAPPENING NOW
-                      </h3>
-                      {liveEvents.map((event) => (
-                        <EventCard key={event.id} event={event} />
-                      ))}
+          <Reveal>
+            <nav aria-label="Explore Unstable SMP" className="grid gap-4 md:grid-cols-3">
+              {discoveryLinks.map((item) => {
+                const content = (
+                  <>
+                    <div className={`mb-8 flex h-12 w-12 items-center justify-center rounded-2xl ${item.bg} transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
+                      <item.icon className={`h-6 w-6 ${item.color}`} />
                     </div>
-                  )}
-                  {upcomingEvents.length > 0 && (
+                    <h3 className="font-mojangles text-lg text-foreground">{item.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.copy}</p>
+                    <span className={`mt-6 inline-flex items-center gap-2 text-xs ${item.color}`}>
+                      EXPLORE <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </>
+                );
+                const classes = "glass-card-hover group p-6 md:p-7";
+                return item.to.startsWith("#") ? (
+                  <a key={item.title} href={item.to} className={classes}>{content}</a>
+                ) : (
+                  <Link key={item.title} to={item.to} className={classes}>{content}</Link>
+                );
+              })}
+            </nav>
+          </Reveal>
+
+          <HomeChapter
+            id="latest-chapter"
+            number="01"
+            eyebrow="THE LATEST CHAPTER"
+            title="Every alliance leaves a mark."
+            description="Catch up on wiki-verified developments, community updates, and the next events on the horizon."
+          >
+            <Reveal className="home-section"><NewsSection /></Reveal>
+            <Reveal className="home-section"><EventCountdowns /></Reveal>
+            <Reveal className="home-section"><WhatsNew /></Reveal>
+          </HomeChapter>
+
+          <HomeChapter
+            id="creators"
+            number="02"
+            eyebrow="CREATOR HQ"
+            title="Watch the story unfold."
+            description="Follow the official voices of Unstable SMP, check live channels, and jump into the newest uploads without leaving the dashboard."
+          >
+            <Reveal>
+              <section aria-labelledby="official-creators-title">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15"><Clapperboard className="h-5 w-5 text-primary" /></span>
                     <div>
-                      <h3 className="text-xs font-bold text-neon-blue mb-3">⏳ COMING SOON</h3>
-                      {upcomingEvents.map((event) => (
-                        <EventCard key={event.id} event={event} />
-                      ))}
+                      <h3 id="official-creators-title" className="font-mojangles text-xl text-foreground">OFFICIAL CREATORS</h3>
+                      {!loading && !error && <p className="mt-1 text-xs text-primary">● LIVE CHANNEL STATS</p>}
                     </div>
-                  )}
-                  <div>
-                    <h3 className="text-xs font-bold text-muted-foreground mb-3">✅ RECENT</h3>
-                    {completedEvents.slice(0, 2).map((event) => (
-                      <EventCard key={event.id} event={event} />
-                    ))}
+                    {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {lastUpdated && <span className="hidden text-xs text-muted-foreground sm:inline">Updated {lastUpdated.toLocaleTimeString()}</span>}
+                    <button type="button" onClick={refetch} disabled={loading} aria-label="Refresh creator statistics" className="rounded-xl border border-border/60 bg-card/60 p-2.5 text-muted-foreground transition-all hover:border-primary/40 hover:text-primary disabled:opacity-50">
+                      <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                    </button>
                   </div>
                 </div>
-              </div>
-            </section>
-          </div>
-        </div>
+                {error && <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">Live channel stats are unavailable: {error}</p>}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {liveCreators.map((creator) => (
+                    <LiveCreatorCard key={creator.username} {...creator} channelData={getChannelData(creator)} loading={loading} />
+                  ))}
+                </div>
+              </section>
+            </Reveal>
 
-        {/* Footer */}
-        <footer className="mt-12 text-center glass-card p-8">
-          <p className="text-lg font-bold solid-text">UNSTABLE SMP DASHBOARD</p>
-          <p className="text-muted-foreground mt-2">
-            Data sourced from YouTube, Fandom Wikis & Community
-          </p>
-          <div className="flex justify-center gap-4 mt-4">
-            <a href="https://discord.gg/unstableevents" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Discord</a>
-            <a href="https://unstable-universe-mc.fandom.com" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline">Wiki</a>
-          </div>
-        </footer>
+            <Reveal>
+              <section aria-labelledby="dashboard-creator-title" className="rounded-3xl border border-secondary/20 bg-secondary/5 p-5 md:p-7">
+                <div className="mb-5 flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary/15"><Wrench className="h-4 w-4 text-secondary" /></span>
+                  <div>
+                    <h3 id="dashboard-creator-title" className="font-mojangles text-lg text-foreground">BUILT BY THE COMMUNITY</h3>
+                    <p className="mt-1 text-xs text-muted-foreground">Meet the creator behind this dashboard.</p>
+                  </div>
+                </div>
+                <div className="max-w-sm">
+                  <LiveCreatorCard {...dashboardCreator} channelData={getChannelData(dashboardCreator)} loading={loading} />
+                </div>
+              </section>
+            </Reveal>
+
+            <Reveal className="home-section"><LiveStreamsSection /></Reveal>
+
+            <Reveal>
+              <section id="latest-videos" aria-labelledby="latest-videos-title" className="scroll-mt-24">
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/15"><Play className="h-5 w-5 text-destructive" /></span>
+                  <div>
+                    <h3 id="latest-videos-title" className="font-mojangles text-xl text-foreground">LATEST VIDEOS</h3>
+                    <p className="mt-1 text-xs text-muted-foreground">Fresh uploads from across the official creator lineup.</p>
+                  </div>
+                  {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                </div>
+                <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
+                  {loading ? (
+                    Array.from({ length: 5 }).map((_, index) => <VideoPreviewSkeleton key={index} />)
+                  ) : error ? (
+                    <div role="alert" className="glass-card col-span-full flex flex-col items-center p-8 text-center">
+                      <Radio className="mb-3 h-8 w-8 text-destructive" />
+                      <p className="text-sm text-destructive">{error}</p>
+                      <Link to="/creators" className="mt-4 inline-flex items-center gap-2 text-xs text-primary hover:underline">Browse creator channels <ChevronRight className="h-3 w-3" /></Link>
+                    </div>
+                  ) : videos.length > 0 ? (
+                    videos.slice(0, 5).map((video) => <LiveVideoPreview key={video.videoId} video={video} />)
+                  ) : (
+                    <p className="glass-card col-span-full p-8 text-center text-muted-foreground">No videos available yet.</p>
+                  )}
+                </div>
+                {!loading && !error && videos.length > 0 && <MoreVideos initialVideos={videos} channelIds={channelIds} />}
+              </section>
+            </Reveal>
+          </HomeChapter>
+
+          <HomeChapter
+            id="universe"
+            number="03"
+            eyebrow="EXPLORE THE UNIVERSE"
+            title="Lore worth getting lost in."
+            description="Trace the latest timeline entries, compare player activity, and search the community-maintained Unstable Wiki."
+          >
+            <div className="grid gap-8 xl:grid-cols-2">
+              <Reveal className="home-section"><LoreTimeline /></Reveal>
+              <Reveal className="home-section" delay={100}><StatsTrendCharts /></Reveal>
+            </div>
+            <Reveal className="home-section"><div id="wiki" className="scroll-mt-24"><EmbeddedWiki /></div></Reveal>
+          </HomeChapter>
+
+          <HomeChapter
+            id="community"
+            number="04"
+            eyebrow="THE COMMUNITY"
+            title="More than a spectator server."
+            description="Vote on community questions, share your fan art, and join the conversation with other Unstable SMP fans."
+          >
+            <Reveal><DiscordBanner /></Reveal>
+            <Reveal className="home-section"><CommunityPolls /></Reveal>
+            <Reveal className="home-section"><FanArtGallery /></Reveal>
+            <Reveal className="home-section"><HowToJoin /></Reveal>
+          </HomeChapter>
+        </main>
+
+        <Reveal>
+          <footer className="mt-24 border-t border-border/70 py-10 md:mt-32">
+            <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+              <div>
+                <Link to="/" className="font-mojangles text-2xl text-foreground">UNSTABLE <span className="text-primary">SMP</span></Link>
+                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">A community dashboard for the stories, creators, players, and events of Unstable SMP.</p>
+              </div>
+              <div className="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted-foreground">
+                <Link to="/players" className="transition-colors hover:text-primary">Players</Link>
+                <Link to="/creators" className="transition-colors hover:text-primary">Creators</Link>
+                <Link to="/events" className="transition-colors hover:text-primary">Events</Link>
+                <a href="#wiki" className="transition-colors hover:text-primary">Wiki</a>
+                <a href="https://discord.gg/unstableevents" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">Discord</a>
+              </div>
+            </div>
+            <div className="mt-8 flex flex-col gap-2 border-t border-border/50 pt-5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <span>UNSTABLE SMP DASHBOARD</span>
+              <span className="inline-flex items-center gap-2"><Sparkles className="h-3 w-3 text-primary" /> Data sourced from YouTube, Fandom, and the community.</span>
+            </div>
+          </footer>
+        </Reveal>
       </div>
     </div>
   );

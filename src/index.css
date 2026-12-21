@@ -263,4 +263,99 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
   }
+
+  /* Homepage motion */
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes hero-image-in {
+    from { opacity: 0; transform: scale(1.08); }
+    to { opacity: 1; transform: scale(1.02); }
+  }
+
+  @keyframes hero-copy-in {
+    from { opacity: 0; transform: translate3d(18px, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes levitate {
+    0%, 100% { transform: translateY(0) rotate(10deg); }
+    50% { transform: translateY(-16px) rotate(16deg); }
+  }
+
+  @keyframes levitate-delayed {
+    0%, 100% { transform: translateY(0) rotate(45deg); }
+    50% { transform: translateY(14px) rotate(60deg); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+
+  .reveal[data-visible="true"] {
+    animation: float-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .hero-enter {
+    opacity: 0;
+    animation: float-in 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-image-enter {
+    animation: hero-image-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-copy-enter {
+    animation: hero-copy-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-levitate {
+    animation: levitate 6s ease-in-out infinite;
+  }
+
+  .animate-levitate-delayed {
+    animation: levitate-delayed 7s ease-in-out 1s infinite;
+  }
+
+  .home-section > section {
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-page .glass-card-hover:hover {
+    transform: translateY(-5px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .hero-enter {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .hero-image-enter,
+    .hero-copy-enter,
+    .animate-levitate,
+    .animate-levitate-delayed {
+      animation: none;
+    }
+
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
