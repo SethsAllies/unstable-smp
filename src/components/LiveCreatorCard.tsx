@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Youtube, Twitter, Instagram, Eye, Users, Loader2, User } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Youtube, Twitter, Instagram, Eye, Users, Loader2, BadgeCheck, ArrowRight } from "lucide-react";
 import { YouTubeChannel } from "@/hooks/useYouTubeStats";
 
 interface LiveCreatorCardProps {
@@ -12,6 +13,7 @@ interface LiveCreatorCardProps {
   role: string;
   channelData?: YouTubeChannel;
   loading?: boolean;
+  profileTo?: string;
 }
 
 export function LiveCreatorCard({
@@ -24,6 +26,7 @@ export function LiveCreatorCard({
   role,
   channelData,
   loading,
+  profileTo,
 }: LiveCreatorCardProps) {
   const [imageError, setImageError] = useState(false);
   
@@ -51,7 +54,7 @@ export function LiveCreatorCard({
       // Fallback to initials avatar
       return (
         <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center ring-2 ring-primary/50 group-hover:ring-primary transition-all">
-          <span className="text-xl font-bold text-white">
+          <span className="font-mojangles text-xl text-primary-foreground">
             {name.charAt(0).toUpperCase()}
           </span>
         </div>
@@ -73,8 +76,8 @@ export function LiveCreatorCard({
       <div className="flex items-center gap-4">
         <div className="relative">
           {renderAvatar()}
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-            <span className="text-xs">✓</span>
+          <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+            <BadgeCheck className="h-3.5 w-3.5 text-primary-foreground" aria-hidden="true" />
           </div>
         </div>
         <div className="flex-1">
@@ -141,6 +144,12 @@ export function LiveCreatorCard({
           </a>
         )}
       </div>
+
+      {profileTo && (
+        <Link to={profileTo} className="mt-4 inline-flex items-center gap-2 text-xs text-primary transition-colors hover:text-primary/80">
+          VIEW PROFILE <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+        </Link>
+      )}
     </div>
   );
 }
