@@ -33,7 +33,7 @@ export function WikiArticleDialog({ article, player, status, open, onOpenChange 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-border/60 bg-card/95 p-6 backdrop-blur-xl">
         {article.thumbnail && (
-          <div className="aspect-video overflow-hidden rounded-xl bg-muted">
+          <div className="aspect-video shrink-0 overflow-hidden rounded-xl bg-muted">
             <img
               src={article.thumbnail}
               alt=""

@@ -45,7 +45,7 @@ export function WikiArticleCard({ article, player, status, onOpen }: WikiArticle
       }`}
     >
       {article.thumbnail && (
-        <div className="mb-4 aspect-video overflow-hidden rounded-xl bg-muted">
+        <div className="mb-4 aspect-video shrink-0 overflow-hidden rounded-xl bg-muted">
           <img
             src={article.thumbnail}
             alt=""
