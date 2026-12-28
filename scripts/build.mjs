@@ -12,7 +12,7 @@
  * legacy merge step.
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -74,6 +74,18 @@ if (!existsSync(configFile)) {
 }
 
 cpSync(legacyDist, path.join(staticDir, '_legacy'), { recursive: true });
+
+// Vercel serves every entry in functions/ by its own path during the filesystem
+// phase, before any routes below run. The adapter creates per-page aliases
+// (players.func, admin.func, index.func, ...) pointing at the same server
+// bundle; left in place they would answer /players, /admin, / ... with a 404
+// from the base-bound app instead of the legacy site. Keep only the catch-all.
+const functionsDir = path.join(outputDir, 'functions');
+for (const entry of readdirSync(functionsDir)) {
+  if (entry !== '![-]') {
+    rmSync(path.join(functionsDir, entry), { recursive: true, force: true });
+  }
+}
 
 const config = JSON.parse(readFileSync(configFile, 'utf-8'));
 
