@@ -1,12 +1,10 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
-import { Header } from "@/components/Header";
+import { Clapperboard, Loader2, RefreshCw, Wrench } from "lucide-react";
+import { PageChapter, PageIntro, SiteShell } from "@/components/SiteShell";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
+import { Reveal } from "@/components/Reveal";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
-import { backgroundImages } from "@/data/mockData";
-import { Loader2 } from "lucide-react";
 
-// All creators
 const allCreators = [
   {
     name: "SpokeIsHere",
@@ -57,72 +55,114 @@ const allCreators = [
 
 export default function Creators() {
   const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
-  const { channels, loading, error } = useYouTubeStats(channelIds);
+  const { channels, loading, error, refetch, lastUpdated } = useYouTubeStats(channelIds);
 
-  // Helper to find channel data using improved matching
   const getChannelData = (creator: { name: string; channelId: string }) => {
     return findChannelByName(channels, creator.name);
   };
 
-  const officialCreators = allCreators.filter(c => c.isOfficial);
-  const dashboardCreator = allCreators.find(c => !c.isOfficial);
+  const officialCreators = allCreators.filter((creator) => creator.isOfficial);
+  const dashboardCreator = allCreators.find((creator) => !creator.isOfficial);
 
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Background */}
-      <div 
-        className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
-        style={{ backgroundImage: `url(${backgroundImages[0]})` }}
+    <SiteShell>
+      <PageIntro
+        eyebrow="CREATOR HQ"
+        title={<>Official <span className="text-primary">Creators</span></>}
+        description="Follow the official voices of Unstable SMP. Open any creator profile to see live channel statistics, uploads, and social links."
+        actions={
+          <div className="flex items-center gap-3">
+            {lastUpdated && (
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                Updated {lastUpdated.toLocaleTimeString()}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={loading}
+              aria-label="Refresh creator statistics"
+              className="rounded-xl border border-border/60 bg-card/60 p-2.5 text-muted-foreground transition-all hover:border-primary/40 hover:text-primary disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+        }
       />
-      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
-      <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
 
-      <div className="container mx-auto px-4 py-6 relative z-10">
-        <Header />
+      {error && (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          Live channel stats are unavailable: {error}
+        </p>
+      )}
 
-        <div className="mt-8">
-          <h1 className="text-2xl font-bold text-foreground mb-2 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg solid-primary flex items-center justify-center text-lg">🎬</span>
-            OFFICIAL CREATORS
-            {loading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-          </h1>
-          <p className="text-muted-foreground mb-6">Click on a creator to view their profile</p>
-          
-          {error && (
-            <p className="text-sm text-destructive mb-4">Failed to load live stats: {error}</p>
-          )}
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-            {officialCreators.map((creator) => (
-              <Link key={creator.username} to={`/creator/${creator.username}`}>
-                <LiveCreatorCard 
+      <PageChapter
+        id="official"
+        number="01"
+        eyebrow="THE LINEUP"
+        title="The official lineup."
+        description="Every official creator on Unstable SMP, ranked by nothing but their own channel stats — pulled live from YouTube."
+      >
+        <Reveal>
+          <section aria-labelledby="official-creators-title">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15">
+                  <Clapperboard className="h-5 w-5 text-primary" />
+                </span>
+                <div>
+                  <h3 id="official-creators-title" className="font-mojangles text-xl text-foreground">OFFICIAL CREATORS</h3>
+                  {!loading && !error && <p className="mt-1 text-xs text-primary">● LIVE CHANNEL STATS</p>}
+                </div>
+                {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {officialCreators.map((creator) => (
+                <LiveCreatorCard
+                  key={creator.username}
                   {...creator}
                   channelData={getChannelData(creator)}
                   loading={loading}
+                  profileTo={`/creator/${creator.username}`}
                 />
-              </Link>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
+        </Reveal>
+      </PageChapter>
 
-          {dashboardCreator && (
-            <>
-              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-secondary/20 flex items-center justify-center text-lg">🛠️</span>
-                DASHBOARD CREATOR
-              </h2>
-              <div className="max-w-sm">
-                <Link to={`/creator/${dashboardCreator.username}`}>
-                  <LiveCreatorCard 
-                    {...dashboardCreator}
-                    channelData={getChannelData(dashboardCreator)}
-                    loading={loading}
-                  />
-                </Link>
+      {dashboardCreator && (
+        <PageChapter
+          id="community-built"
+          number="02"
+          eyebrow="COMMUNITY BUILT"
+          title="Built by the community."
+          description="Meet the creator behind this dashboard, and see what else they are working on."
+        >
+          <Reveal>
+            <section aria-labelledby="dashboard-creator-title" className="rounded-3xl border border-secondary/20 bg-secondary/5 p-5 md:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary/15">
+                  <Wrench className="h-4 w-4 text-secondary" />
+                </span>
+                <div>
+                  <h3 id="dashboard-creator-title" className="font-mojangles text-lg text-foreground">DASHBOARD CREATOR</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">The person maintaining the Unstable SMP dashboard.</p>
+                </div>
               </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+              <div className="max-w-sm">
+                <LiveCreatorCard
+                  {...dashboardCreator}
+                  channelData={getChannelData(dashboardCreator)}
+                  loading={loading}
+                  profileTo={`/creator/${dashboardCreator.username}`}
+                />
+              </div>
+            </section>
+          </Reveal>
+        </PageChapter>
+      )}
+    </SiteShell>
   );
 }
