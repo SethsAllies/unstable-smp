@@ -18,7 +18,7 @@ export function SiteFooter() {
             <Link to="/players" className="transition-colors hover:text-primary">Players</Link>
             <Link to="/creators" className="transition-colors hover:text-primary">Creators</Link>
             <Link to="/events" className="transition-colors hover:text-primary">Events</Link>
-            <a href="/#wiki" className="transition-colors hover:text-primary">Wiki</a>
+            <Link to="/wiki" className="transition-colors hover:text-primary">Wiki</Link>
             <a href="https://discord.gg/unstableevents" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">Discord</a>
           </div>
         </div>

@@ -10,9 +10,9 @@ The ultimate fan dashboard for the Unstable SMP Minecraft server — featuring l
 - **News & Blog** — Admin-managed announcements, event recaps, and community updates
 - **Live YouTube Stats** — Real-time subscriber counts, view counts, and latest videos from official creators
 - **Live Streams** — Auto-detection of live streams from SMP creators
-- **Player Leaderboard** — PvP scores, event scores, lore points, and overall rankings
+- **Player Profiles** — Roster profiles with PvP scores, event scores, lore points, and faction filters
 - **Team Stats** — Faction breakdowns and team performance
-- **Embedded Wiki** — Browse Fandom wiki articles directly from the dashboard
+- **Unstable Wiki (`/wiki`)** — Categorized character, event, episode, and lore entries with player filters and live character status (alive/deceased)
 - **Global Search** — Search players, events, and wiki articles from any page (⌘K / Ctrl+K)
 - **What's New** — Dynamic changelog section managed via the admin panel
 - **Discord Integration** — Community banner with direct join link

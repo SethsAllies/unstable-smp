@@ -24,7 +24,6 @@ import { LiveVideoPreview, VideoPreviewSkeleton } from "@/components/LiveVideoPr
 import { LiveStreamsSection } from "@/components/LiveStreamsSection";
 import { MoreVideos } from "@/components/MoreVideos";
 import { DiscordBanner } from "@/components/DiscordBanner";
-import { EmbeddedWiki } from "@/components/EmbeddedWiki";
 import { HowToJoin } from "@/components/HowToJoin";
 import { WhatsNew } from "@/components/WhatsNew";
 import { CommunityPolls } from "@/components/CommunityPolls";
@@ -32,7 +31,6 @@ import { EventCountdowns } from "@/components/EventCountdowns";
 import { NewsSection } from "@/components/NewsSection";
 import { FanArtGallery } from "@/components/FanArtGallery";
 import { LoreTimeline } from "@/components/LoreTimeline";
-import { StatsTrendCharts } from "@/components/StatsTrendCharts";
 import { PushNotificationBanner } from "@/components/PushNotificationBanner";
 import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -133,7 +131,7 @@ const Index = () => {
   const discoveryLinks = [
     { to: "/players", icon: Gamepad2, title: "PLAYER PROFILES", copy: "Meet the roster, factions, and the people shaping Season 3.", color: "text-primary", bg: "bg-primary/15" },
     { to: "/events", icon: CalendarDays, title: "EVENT ARCHIVE", copy: "Revisit tournaments, wars, challenges, and turning points.", color: "text-accent", bg: "bg-accent/15" },
-    { to: "#wiki", icon: BookOpen, title: "UNSTABLE WIKI", copy: "Follow the characters and lore behind every alliance.", color: "text-secondary", bg: "bg-secondary/15" },
+    { to: "/wiki", icon: BookOpen, title: "UNSTABLE WIKI", copy: "Browse character, event, episode, and lore entries in one place.", color: "text-secondary", bg: "bg-secondary/15" },
   ];
 
   return (
@@ -292,13 +290,9 @@ const Index = () => {
             number="03"
             eyebrow="EXPLORE THE UNIVERSE"
             title="Lore worth getting lost in."
-            description="Trace the latest timeline entries, compare player activity, and search the community-maintained Unstable Wiki."
+            description="Trace the latest timeline entries, then step into the categorized wiki for every character, event, and episode."
           >
-            <div className="grid gap-8 xl:grid-cols-2">
-              <Reveal className="home-section"><LoreTimeline /></Reveal>
-              <Reveal className="home-section" delay={100}><StatsTrendCharts /></Reveal>
-            </div>
-            <Reveal className="home-section"><div id="wiki" className="scroll-mt-24"><EmbeddedWiki /></div></Reveal>
+            <Reveal className="home-section"><LoreTimeline /></Reveal>
           </HomeChapter>
 
           <HomeChapter

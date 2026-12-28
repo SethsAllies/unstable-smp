@@ -14,7 +14,7 @@ const navItems = [
   { label: "PLAYERS", href: "/players" },
   { label: "CREATORS", href: "/creators" },
   { label: "EVENTS", href: "/events" },
-  { label: "WIKI", href: "/#wiki" },
+  { label: "WIKI", href: "/wiki" },
 ];
 
 interface HeaderProps {
