@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Player, calculateOverallRank, getWinRate, getKDRatio } from "@/data/mockData";
+import { Player, getWinRate, getKDRatio } from "@/data/mockData";
 import { Youtube, Twitter, Instagram } from "lucide-react";
 
 interface PlayerCardProps {
   player: Player;
-  rank: number;
 }
 
 const tierClasses = {
@@ -23,7 +22,7 @@ const roleColors = {
   Support: "text-neon-blue",
 };
 
-export function PlayerCard({ player, rank }: PlayerCardProps) {
+export function PlayerCard({ player }: PlayerCardProps) {
   const canonicalNames: Record<string, string> = { spokeishere: "spokeishere", parrotx2: "parrotx2", wemmbu: "wemmbumc", flamefrags: "flamefragsmc", ashswag: "ashswag" };
   const biographyUsername = canonicalNames[player.displayName.toLowerCase()] || player.username;
   const { data: biography } = useQuery({
@@ -34,20 +33,13 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
       return data?.bio ?? null;
     },
   });
-  const overallRank = calculateOverallRank(player);
   const winRate = getWinRate(player);
   const kdRatio = getKDRatio(player);
 
   return (
     <div className="glass-card-hover p-6 relative group">
-      {/* Rank Badge */}
-      <div className="absolute -top-3 -left-3 w-10 h-10 solid-primary rounded-xl flex items-center justify-center text-sm font-bold text-primary-foreground glow-primary">
-        #{rank}
-      </div>
-
-
       {/* Header */}
-      <div className="flex items-center gap-4 mt-4 mb-4">
+      <div className="flex items-center gap-4 mb-4">
         <div className="relative">
           <div className="w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-border group-hover:ring-primary/50 transition-all">
             {player.profileImage ? (
@@ -99,12 +91,6 @@ export function PlayerCard({ player, rank }: PlayerCardProps) {
             <p className={`font-mojangles text-lg ${stat.color}`}>{stat.value}</p>
           </div>
         ))}
-      </div>
-
-      {/* Overall Rank */}
-      <div className="bg-primary/10 p-4 rounded-xl border border-primary/20">
-        <p className="text-xs text-muted-foreground">OVERALL RANK SCORE</p>
-        <p className="font-mojangles text-xl text-primary text-glow">{overallRank}</p>
       </div>
 
       {/* Social Links */}

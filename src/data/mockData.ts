@@ -40,16 +40,6 @@ export interface Event {
   status: "Upcoming" | "Live" | "Completed";
 }
 
-export interface WikiArticle {
-  id: string;
-  title: string;
-  summary: string;
-  category: "Episode" | "Character" | "Event" | "Lore";
-  lastUpdated: string;
-  url: string;
-  thumbnail?: string;
-}
-
 // Real YouTube video IDs from Unstable SMP creators
 export const youtubeVideoIds = {
   spokeIsHere: [
@@ -457,77 +447,6 @@ export const latestVideos = [
     views: "890K views",
     date: "Nov 15, 2025",
     url: "https://www.youtube.com/watch?v=zCqJWe1dczo",
-  },
-];
-
-export const wikiArticles: WikiArticle[] = [
-  {
-    id: "wiki-1",
-    title: "I Secretly Got Trained By My Minecraft Killer",
-    summary: "Latest episode where the protagonist trains with ItzRealMe, the #1 ranked Minecraft player who previously hunted them.",
-    category: "Episode",
-    lastUpdated: "Dec 12, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/I_Secretly_Got_Trained_By_My_Minecraft_Killer",
-    thumbnail: "https://img.youtube.com/vi/ji_ljyIrGxg/hqdefault.jpg",
-  },
-  {
-    id: "wiki-2",
-    title: "I Escaped Minecraft's Forgotten Dimension",
-    summary: "Season 2 teaser exploring the mysterious forgotten dimension that exists beyond the known world.",
-    category: "Episode",
-    lastUpdated: "Dec 10, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/I_Escaped_Minecraft%27s_Forgotten_Dimension",
-    thumbnail: "https://img.youtube.com/vi/AUcJWUH4d1E/hqdefault.jpg",
-  },
-  {
-    id: "wiki-3",
-    title: "The End of the Minecraft Mafia",
-    summary: "Season 1 Finale - The Mafia declared war. After obtaining their leaked plans and finding the Stasis Chamber, the resistance fights back.",
-    category: "Episode",
-    lastUpdated: "Nov 15, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/The_End_of_the_Minecraft_Mafia",
-    thumbnail: "https://img.youtube.com/vi/Oa0tqKHb4VA/hqdefault.jpg",
-  },
-  {
-    id: "wiki-4",
-    title: "SpokeIsHere",
-    summary: "SMP Founder and one of the four main protagonists. Master strategist and leader of the Crimson Alliance.",
-    category: "Character",
-    lastUpdated: "Dec 11, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/SpokeIsHere",
-  },
-  {
-    id: "wiki-5",
-    title: "ParrotX2",
-    summary: "Content creator and protagonist known for breaking into secure prisons and being hunted by deadly players.",
-    category: "Character",
-    lastUpdated: "Dec 11, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/ParrotX2",
-  },
-  {
-    id: "wiki-6",
-    title: "Unstable SMP: Doomsday",
-    summary: "After the fall of the server's last civilization, friends build a resistance to take down the Invisible Mafia once and for all.",
-    category: "Event",
-    lastUpdated: "Nov 10, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/Unstable_SMP:_Doomsday",
-    thumbnail: "https://img.youtube.com/vi/wgjRZCbGDjM/hqdefault.jpg",
-  },
-  {
-    id: "wiki-7",
-    title: "The Invisible Mafia",
-    summary: "Mysterious faction that always wears invisibility. Their motives remain unknown as they terrorize the server.",
-    category: "Lore",
-    lastUpdated: "Nov 8, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/The_Mafia",
-  },
-  {
-    id: "wiki-8",
-    title: "Season 1 Overview",
-    summary: "Complete overview of Season 1 including all major events, character arcs, and the Mafia storyline.",
-    category: "Lore",
-    lastUpdated: "Nov 20, 2025",
-    url: "https://unstable-universe-mc.fandom.com/wiki/Season_1",
   },
 ];
 

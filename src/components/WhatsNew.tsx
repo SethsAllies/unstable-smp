@@ -1,14 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Sparkles, ArrowRight, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-
-interface ChangelogEntry {
-  id: string;
-  title: string;
-  description: string;
-  tag: "feature" | "fix" | "update" | "content";
-  published_at: string;
-}
+import { RELEASE_NOTES, type ChangelogEntry } from "@/data/releaseNotes";
 
 const tagStyles: Record<ChangelogEntry["tag"], string> = {
   feature: "bg-primary/20 text-primary",
@@ -25,7 +18,7 @@ function formatDate(dateStr: string): string {
 }
 
 export function WhatsNew() {
-  const [entries, setEntries] = useState<ChangelogEntry[]>([]);
+  const [storedEntries, setStoredEntries] = useState<ChangelogEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,14 +30,22 @@ export function WhatsNew() {
         .limit(10);
 
       if (!error && data) {
-        setEntries(data as ChangelogEntry[]);
+        setStoredEntries(data as ChangelogEntry[]);
       }
       setLoading(false);
     }
     fetchEntries();
   }, []);
 
-  if (loading) {
+  const entries = useMemo(
+    () =>
+      [...storedEntries, ...RELEASE_NOTES]
+        .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime())
+        .slice(0, 12),
+    [storedEntries],
+  );
+
+  if (loading && entries.length === 0) {
     return (
       <section className="mb-12 flex items-center justify-center py-8">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />

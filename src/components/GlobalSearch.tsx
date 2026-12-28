@@ -5,6 +5,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { players as mockPlayers, events as mockEvents } from "@/data/mockData";
+import { CATEGORY_LABELS } from "@/lib/wiki";
 
 interface SearchResult {
   type: "player" | "event" | "wiki";
@@ -16,11 +17,11 @@ interface SearchResult {
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [wikiArticles, setWikiArticles] = useState<{ title: string; category: string; url: string }[]>([]);
+  const [wikiArticles, setWikiArticles] = useState<{ id: string; title: string; category: string }[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.from("wiki_articles").select("title, category, url").then(({ data }) => {
+    supabase.from("wiki_articles").select("id, title, category").then(({ data }) => {
       if (data) setWikiArticles(data);
     });
   }, []);
@@ -72,14 +73,15 @@ export function GlobalSearch() {
     const wikiResults: SearchResult[] = wikiArticles
       .filter((w) =>
         w.title.toLowerCase().includes(q) ||
-        w.category.toLowerCase().includes(q)
+        w.category.toLowerCase().includes(q) ||
+        (CATEGORY_LABELS[w.category] ?? w.category).toLowerCase().includes(q)
       )
       .slice(0, 5)
       .map((w) => ({
         type: "wiki",
         title: w.title,
-        subtitle: w.category,
-        href: w.url,
+        subtitle: CATEGORY_LABELS[w.category] ?? w.category,
+        href: `/wiki?article=${w.id}`,
       }));
 
     return [...playerResults, ...eventResults, ...wikiResults];
@@ -88,11 +90,7 @@ export function GlobalSearch() {
   const handleSelect = (result: SearchResult) => {
     setOpen(false);
     setQuery("");
-    if (result.type === "wiki") {
-      window.open(result.href, "_blank");
-    } else {
-      navigate(result.href);
-    }
+    navigate(result.href);
   };
 
   const iconMap = {

@@ -1,17 +1,15 @@
 import { useState } from "react";
-import { Search, TrendingUp, Trophy, Users, Flag } from "lucide-react";
+import { Search, Star, TrendingUp, Users, Flag } from "lucide-react";
 import { PageChapter, PageIntro, SiteShell } from "@/components/SiteShell";
 import { PlayerCard } from "@/components/PlayerCard";
 import { Reveal } from "@/components/Reveal";
-import { players, calculateOverallRank, getWinRate } from "@/data/mockData";
+import { players, getWinRate } from "@/data/mockData";
 
 const Players = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [teamFilter, setTeamFilter] = useState<string | null>(null);
 
-  const sortedPlayers = [...players].sort(
-    (a, b) => calculateOverallRank(b) - calculateOverallRank(a)
-  );
+  const sortedPlayers = [...players].sort((a, b) => a.displayName.localeCompare(b.displayName));
 
   const teams = [...new Set(players.map((p) => p.team))];
 
@@ -29,11 +27,13 @@ const Players = () => {
     players.reduce((total, player) => total + getWinRate(player), 0) / players.length
   );
 
+  const creatorCount = players.filter((player) => player.isCreator).length;
+
   const stats = [
     { label: "ROSTER PROFILES", value: players.length, icon: Users, iconClass: "text-primary", boxClass: "bg-primary/15" },
     { label: "FACTIONS", value: teams.length, icon: Flag, iconClass: "text-secondary", boxClass: "bg-secondary/15" },
     { label: "AVERAGE WIN RATE", value: `${averageWinRate}%`, icon: TrendingUp, iconClass: "text-destructive", boxClass: "bg-destructive/15" },
-    { label: "TOP RANK SCORE", value: calculateOverallRank(sortedPlayers[0]), icon: Trophy, iconClass: "text-accent", boxClass: "bg-accent/15" },
+    { label: "OFFICIAL CREATORS", value: creatorCount, icon: Star, iconClass: "text-accent", boxClass: "bg-accent/15" },
   ];
 
   return (
@@ -41,7 +41,7 @@ const Players = () => {
       <PageIntro
         eyebrow="THE ROSTER"
         title={<>Player <span className="text-primary">Profiles</span></>}
-        description="Top players on Unstable SMP ranked by MCTiers and wiki data. Search the roster, filter by faction, and compare the numbers behind every name."
+        description="Meet the Unstable SMP roster. Search the profiles, filter by faction, and learn the story behind every name."
       />
 
       <Reveal>
@@ -69,7 +69,7 @@ const Players = () => {
         number="01"
         eyebrow="ALL PLAYER PROFILES"
         title="Meet the roster."
-        description="Every profile is ranked by overall score. Narrow the list by searching a name, username, or role, or by picking a faction."
+        description="Narrow the roster by searching a name, username, or role, or by picking a faction."
       >
         <Reveal>
           <section aria-label="Search and filter players" className="glass-card p-4 md:p-5">
@@ -110,8 +110,8 @@ const Players = () => {
         <Reveal>
           <section aria-label="Player profiles">
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {filteredPlayers.map((player, index) => (
-                <PlayerCard key={player.id} player={player} rank={index + 1} />
+              {filteredPlayers.map((player) => (
+                <PlayerCard key={player.id} player={player} />
               ))}
             </div>
             {filteredPlayers.length === 0 && (

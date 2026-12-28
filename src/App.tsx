@@ -10,6 +10,7 @@ import Creators from "./pages/Creators";
 import CreatorProfile from "./pages/CreatorProfile";
 import SocialRedirect from "./pages/SocialRedirect";
 import Events from "./pages/Events";
+import Wiki from "./pages/Wiki";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Admin from "./pages/Admin";
@@ -29,6 +30,7 @@ const App = () => (
             <Route path="/players" element={<Players />} />
             <Route path="/creators" element={<Creators />} />
             <Route path="/events" element={<Events />} />
+            <Route path="/wiki" element={<Wiki />} />
             <Route path="/creator/:username" element={<CreatorProfile />} />
             <Route path="/creator/:username/:social" element={<SocialRedirect />} />
             <Route path="/login" element={<Login />} />

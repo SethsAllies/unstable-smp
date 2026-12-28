@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { WikiRefreshControl } from "@/components/WikiRefreshControl";
+import { CharacterStatusManagement } from "@/components/admin/CharacterStatusManagement";
 import { SiteContentManagement } from "@/components/admin/SiteContentManagement";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,6 +104,7 @@ export default function Admin() {
   const { user, isAdmin, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const [changelog, setChangelog] = useState<ChangelogEntry[]>([]);
   const [wikiArticles, setWikiArticles] = useState<WikiArticle[]>([]);
@@ -175,9 +178,15 @@ export default function Admin() {
     }
     toast({ title: "Saved!" }); setWkDialog(false); setEditingWk(null);
     setWkForm({ title: "", summary: "", category: "Episode", url: "", thumbnail: "" }); fetchData();
+    void queryClient.invalidateQueries({ queryKey: ["wiki-articles"] });
   };
 
-  const deleteWk = async (id: string) => { await supabase.from("wiki_articles").delete().eq("id", id); toast({ title: "Deleted" }); fetchData(); };
+  const deleteWk = async (id: string) => {
+    await supabase.from("wiki_articles").delete().eq("id", id);
+    toast({ title: "Deleted" });
+    fetchData();
+    void queryClient.invalidateQueries({ queryKey: ["wiki-articles"] });
+  };
   const openEditWk = (a: WikiArticle) => { setEditingWk(a); setWkForm({ title: a.title, summary: a.summary, category: a.category, url: a.url, thumbnail: a.thumbnail || "" }); setWkDialog(true); };
 
   const savePoll = async () => {
@@ -307,7 +316,7 @@ export default function Admin() {
           </TabsContent>
 
           {/* Wiki */}
-          <TabsContent value="wiki">
+          <TabsContent value="wiki" className="space-y-10">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-foreground">Wiki Articles</h2>
               <div className="flex gap-2">
@@ -321,8 +330,9 @@ export default function Admin() {
                       <div className="space-y-2"><Label>Category</Label>
                         <Select value={wkForm.category} onValueChange={(v) => setWkForm({ ...wkForm, category: v })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent><SelectItem value="Episode">Episode</SelectItem><SelectItem value="Character">Character</SelectItem><SelectItem value="Event">Event</SelectItem><SelectItem value="Lore">Lore</SelectItem></SelectContent>
+                          <SelectContent><SelectItem value="Character">Player / Character</SelectItem><SelectItem value="Event">Event</SelectItem><SelectItem value="Episode">Episode</SelectItem><SelectItem value="Lore">Lore</SelectItem></SelectContent>
                         </Select>
+                        <p className="text-xs text-muted-foreground">Choose Player / Character for a wiki about one specific player, like ParrotX2, or Event for a wiki about a specific event.</p>
                       </div>
                       <div className="space-y-2"><Label>URL</Label><Input value={wkForm.url} onChange={(e) => setWkForm({ ...wkForm, url: e.target.value })} /></div>
                       <div className="space-y-2"><Label>Thumbnail URL (optional)</Label><Input value={wkForm.thumbnail} onChange={(e) => setWkForm({ ...wkForm, thumbnail: e.target.value })} /></div>
@@ -345,6 +355,7 @@ export default function Admin() {
                 {wikiArticles.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">No wiki articles yet</TableCell></TableRow>}
               </TableBody></Table></div>
             )}
+            <CharacterStatusManagement />
           </TabsContent>
 
           {/* Polls */}
