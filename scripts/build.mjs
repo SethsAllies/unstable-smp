@@ -77,29 +77,40 @@ cpSync(legacyDist, path.join(staticDir, '_legacy'), { recursive: true });
 
 const config = JSON.parse(readFileSync(configFile, 'utf-8'));
 
-// SvelteKit's adapter routes its functions without the configured base path
-// (the catch-all router strips the base internally). These routes make sure
-// the root of the domain keeps serving the legacy SPA and never falls through
-// to the anniversary app.
-const legacyRoutes = [
+/** @type {Array<Record<string, unknown>>} */
+const routes = config.routes;
+
+// SvelteKit's adapter emits one route per page using the app's own paths (no
+// base prefix), e.g. ^/players -> /players. Those routes only work when the
+// app owns the domain root, and at /test they would shadow the legacy site's
+// own /players, /login, /admin, ... pages. Replace them all with a single
+// /test-prefixed route to the adapter's catch-all serverless function, which
+// serves every anniversary page (and strips the base path internally).
+const catchallRoute = routes.find(
+  (route) => typeof route.dest === 'string' && route.dest.startsWith('/![-]/')
+);
+const firstDestinationRoute = routes.findIndex((route) => typeof route.dest === 'string');
+
+if (!catchallRoute || firstDestinationRoute === -1) {
+  console.error('[build] Could not find the SvelteKit catch-all function in config.json');
+  process.exit(1);
+}
+
+const catchallDest = catchallRoute.dest;
+const platformRoutes = routes.slice(0, firstDestinationRoute);
+
+const mergedRoutes = [
   // Legacy Vite assets and public files referenced from the root.
   { src: '^/assets/(.*)$', dest: '/_legacy/assets/$1' },
   { src: '^/fonts/(.*)$', dest: '/_legacy/fonts/$1' },
   { src: '^/(favicon\\.ico|manifest\\.json|robots\\.txt|placeholder\\.svg)$', dest: '/_legacy/$1' },
-  // Everything outside /test and the internal legacy folder is the React SPA.
-  { src: '^(?!/test(?:/|$)|/_legacy/).*$', dest: '/_legacy/index.html' }
+  // Anniversary edition: only /test (with or without trailing path) reaches SvelteKit.
+  { src: '^/test(?:/.*)?$', dest: catchallDest },
+  // Everything else is the legacy React SPA at the root of the domain.
+  { src: '/.*', dest: '/_legacy/index.html' }
 ];
 
-/** @type {Array<Record<string, unknown>>} */
-const routes = config.routes;
-const firstDestinationRoute = routes.findIndex((route) => typeof route.dest === 'string');
-if (firstDestinationRoute === -1) {
-  console.error('[build] Could not find the SvelteKit page routes in config.json');
-  process.exit(1);
-}
-
-// Keep header/cache/filesystem routes, then legacy root routes, then SvelteKit.
-routes.splice(firstDestinationRoute, 0, ...legacyRoutes);
+config.routes = [...platformRoutes, ...mergedRoutes];
 writeFileSync(configFile, JSON.stringify(config, null, '\t'));
 
 console.log('[build] Merged output:');
