@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/**
+ * Production build for the anniversary edition.
+ *
+ * Produces one Vercel Build Output (.vercel/output) that serves:
+ *   - the untouched legacy React dashboard at the root of the domain, and
+ *   - the SvelteKit anniversary edition under the configured base path (/test).
+ *
+ * This lets the new site be reviewed at https://<existing-domain>/test while
+ * the public production website keeps behaving exactly as before. Once the
+ * migration is approved, set PUBLIC_BASE_PATH to "" (or "/") and remove the
+ * legacy merge step.
+ */
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+
+const root = process.cwd();
+const basePath = process.env.PUBLIC_BASE_PATH ?? '/test';
+
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{ cwd?: string, env?: Record<string, string | undefined> }} [options]
+ */
+function run(command, args, options = {}) {
+  console.log(`\n[build] $ ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, {
+    stdio: 'inherit',
+    cwd: options.cwd ?? root,
+    env: { ...process.env, ...options.env }
+  });
+  if (result.status !== 0) {
+    console.error(`[build] Command failed with exit code ${result.status}`);
+    process.exit(result.status ?? 1);
+  }
+}
+
+// 1. SvelteKit production build (adapter-vercel writes .vercel/output).
+console.log(`[build] Building SvelteKit anniversary edition (base path: ${basePath || '/'})`);
+run('npx', ['vite', 'build'], { env: { PUBLIC_BASE_PATH: basePath } });
+
+if (basePath !== '/test') {
+  console.log('[build] Base path is not /test — skipping the legacy root merge.');
+  process.exit(0);
+}
+
+// 2. Legacy React dashboard, preserved untouched in legacy/.
+const legacyDir = path.join(root, 'legacy');
+const legacyViteBin = path.join(legacyDir, 'node_modules', '.bin', 'vite');
+
+if (!existsSync(legacyViteBin)) {
+  console.log('[build] Installing legacy app dependencies for the root dashboard…');
+  run('npm', ['ci', '--no-audit', '--no-fund', '--prefix', 'legacy']);
+}
+
+console.log('[build] Building legacy dashboard for the root of the domain');
+run('npm', ['--prefix', 'legacy', 'run', 'build']);
+
+// 3. Merge the legacy build into the Vercel Build Output.
+const legacyDist = path.join(legacyDir, 'dist');
+const outputDir = path.join(root, '.vercel', 'output');
+const staticDir = path.join(outputDir, 'static');
+const configFile = path.join(outputDir, 'config.json');
+
+if (!existsSync(path.join(legacyDist, 'index.html'))) {
+  console.error('[build] Legacy build did not produce legacy/dist/index.html');
+  process.exit(1);
+}
+if (!existsSync(configFile)) {
+  console.error('[build] SvelteKit adapter did not produce .vercel/output/config.json');
+  process.exit(1);
+}
+
+cpSync(legacyDist, path.join(staticDir, '_legacy'), { recursive: true });
+
+const config = JSON.parse(readFileSync(configFile, 'utf-8'));
+
+// SvelteKit's adapter routes its functions without the configured base path
+// (the catch-all router strips the base internally). These routes make sure
+// the root of the domain keeps serving the legacy SPA and never falls through
+// to the anniversary app.
+const legacyRoutes = [
+  // Legacy Vite assets and public files referenced from the root.
+  { src: '^/assets/(.*)$', dest: '/_legacy/assets/$1' },
+  { src: '^/fonts/(.*)$', dest: '/_legacy/fonts/$1' },
+  { src: '^/(favicon\\.ico|manifest\\.json|robots\\.txt|placeholder\\.svg)$', dest: '/_legacy/$1' },
+  // Everything outside /test and the internal legacy folder is the React SPA.
+  { src: '^(?!/test(?:/|$)|/_legacy/).*$', dest: '/_legacy/index.html' }
+];
+
+/** @type {Array<Record<string, unknown>>} */
+const routes = config.routes;
+const firstDestinationRoute = routes.findIndex((route) => typeof route.dest === 'string');
+if (firstDestinationRoute === -1) {
+  console.error('[build] Could not find the SvelteKit page routes in config.json');
+  process.exit(1);
+}
+
+// Keep header/cache/filesystem routes, then legacy root routes, then SvelteKit.
+routes.splice(firstDestinationRoute, 0, ...legacyRoutes);
+writeFileSync(configFile, JSON.stringify(config, null, '\t'));
+
+console.log('[build] Merged output:');
+console.log('[build]   /            -> legacy React dashboard (root)');
+console.log('[build]   /test/*      -> SvelteKit anniversary edition');

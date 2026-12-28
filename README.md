@@ -1,40 +1,82 @@
-# Unstable SMP Dashboard
+# Unstable SMP — 1-Year Anniversary Edition
 
-The ultimate fan dashboard for the Unstable SMP Minecraft server — featuring live YouTube stats, community polls, event countdowns, news, and more.
+The SvelteKit rebuild of the Unstable SMP fan dashboard, plus the untouched legacy React
+dashboard that currently serves the public website.
 
-## Features
+## Repository layout
 
-- **Animated Hero Banner** — Rotating highlights showcasing current events, featured players, and SMP updates
-- **Community Polls** — Fans can create accounts, log in, and vote on predictions, favorite players, and event outcomes
-- **Event Countdowns** — Live countdown timers for all upcoming SMP events
-- **News & Blog** — Admin-managed announcements, event recaps, and community updates
-- **Live YouTube Stats** — Real-time subscriber counts, view counts, and latest videos from official creators
-- **Live Streams** — Auto-detection of live streams from SMP creators
-- **Player Leaderboard** — PvP scores, event scores, lore points, and overall rankings
-- **Team Stats** — Faction breakdowns and team performance
-- **Embedded Wiki** — Browse Fandom wiki articles directly from the dashboard
-- **Global Search** — Search players, events, and wiki articles from any page (⌘K / Ctrl+K)
-- **What's New** — Dynamic changelog section managed via the admin panel
-- **Discord Integration** — Community banner with direct join link
-- **Push Notifications** — Browser notifications for new videos and live streams
-- **Admin Panel** — Full CRUD management for changelog, wiki, polls, and news articles
-- **Dark/Light Theme** — Toggle between dark gaming aesthetic and light mode
-- **Authentication** — User accounts for poll voting, admin roles for content management
+| Path      | What it is                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `src/`    | SvelteKit 3 + Svelte 5 + Tailwind CSS 4 anniversary edition (this is the active codebase)   |
+| `legacy/` | Original React + Vite dashboard, preserved and still served at the root of the domain       |
+| `static/` | Static assets for the anniversary edition (served under `/test/...`)                         |
+| `scripts/build.mjs` | Production build that compiles both apps into a single Vercel Build Output          |
 
-## Tech Stack
+## How the domain is routed
 
-- React + TypeScript + Vite
-- Tailwind CSS + shadcn/ui
-- Lovable Cloud (database, auth, edge functions)
-- YouTube Data API v3
+While the anniversary edition is under review it lives at **`/test`** on the existing domains;
+the root (`/`) keeps serving the legacy React dashboard untouched.
 
-## Getting Started
+| URL                    | Served by                                   |
+| ---------------------- | ------------------------------------------- |
+| `/`, `/players`, …     | Legacy React dashboard (`legacy/`)          |
+| `/test/`               | Anniversary edition home                    |
+| `/test/players`        | Roster                                      |
+| `/test/creators`       | Creator directory                           |
+| `/test/creator/…`      | Creator profile and social redirects        |
+| `/test/events`         | Events and countdowns                       |
+| `/test/login`          | Sign in / sign up                           |
+| `/test/reset-password` | Password reset                              |
+| `/test/admin`          | Admin panel (website content, changelog, wiki, polls, news, players) |
+
+`vite.config.ts` sets the SvelteKit `paths.base` from `PUBLIC_BASE_PATH` (default `/test`).
+`scripts/build.mjs` builds both apps and merges them into one `.vercel/output`: the legacy
+build is copied to `_legacy/` and root routes are rewritten to it, while `/test/*` reaches
+the SvelteKit catch-all serverless function.
+
+## Feature overview (anniversary edition)
+
+- Rebuilt dark/light design system ("glitch anniversary": ink-black surfaces, acid-lime
+  primary, pixel display type, CRT scanline hero)
+- Players directory and profile pages; creators directory with live YouTube stats and
+  creator profiles with social link redirects (`/creator/<username>/youtube|twitch|…`)
+- Events page with countdowns and past-event archive
+- Wiki explorer with search, categories, embedded articles and admin refresh
+- Community polls with authenticated voting
+- News, changelog, lore timeline, fan-art gallery, live streams, Discord banner
+- Email/password authentication (Supabase) with password reset
+- Admin panel: editable website content (key/value), AI wiki refresh trigger, changelog,
+  wiki articles, polls, news and players CRUD
+
+## Development
 
 ```sh
 npm install
-npm run dev
+npm run dev          # SvelteKit dev server on http://localhost:8080/test/
+npm run check        # svelte-check (types + Svelte diagnostics)
+npm run build        # production build (SvelteKit + legacy merge into .vercel/output)
+npm run build:sveltekit  # SvelteKit production build only
 ```
 
-## Project URL
+Environment variables live in `.env` (publishable Supabase URL/anon key) and are supplied
+by the Vercel project in production (`.env.development.local` locally). The publishable
+Supabase key is intentionally public; never add a service-role key to client code.
 
-https://lovable.dev/projects/d754d243-0aa5-4fd9-97b8-5e7d338d9636
+## Legacy app
+
+`legacy/` is the original React + TypeScript + Vite + shadcn/ui dashboard, kept byte-for-byte
+so production behavior does not change. It still builds independently:
+
+```sh
+npm --prefix legacy ci
+npm --prefix legacy run build
+npm --prefix legacy run dev
+```
+
+Its routing, auth flows and Supabase usage are documented in `docs/MIGRATION.md`.
+
+## Accounts
+
+- Sign in / sign up: `/test/login` (email + password)
+- Reset password: `/test/reset-password`
+- Admin access is granted through the `user_roles` table (`role = 'admin'`).
