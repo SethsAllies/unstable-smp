@@ -7,22 +7,17 @@
   let { data }: PageProps = $props();
 
   let query = $state('');
-  let tierFilter = $state<string | null>(null);
-
-  const tiers = $derived([...new Set(data.players.map((player) => player.tier).filter((tier): tier is string => !!tier))]);
 
   const filtered = $derived.by(() => {
     const term = query.trim().toLowerCase();
-    return data.players.filter((player) => {
-      const matchesSearch =
+    return data.players.filter(
+      (player) =>
         !term ||
         player.display_name.toLowerCase().includes(term) ||
         player.username.toLowerCase().includes(term) ||
         (player.role ?? '').toLowerCase().includes(term) ||
-        (player.team ?? '').toLowerCase().includes(term);
-      const matchesTier = !tierFilter || player.tier === tierFilter;
-      return matchesSearch && matchesTier;
-    });
+        (player.team ?? '').toLowerCase().includes(term)
+    );
   });
 </script>
 
@@ -30,7 +25,7 @@
   <title>Players — Unstable SMP Anniversary Edition</title>
   <meta
     name="description"
-    content="Browse the Unstable SMP roster: roles, tiers, PvP and event stats, wins, K/D ratios and biographies stored in the dashboard database."
+    content="Browse the Unstable SMP roster: roles, teams, creator links and wiki-sourced biographies stored in the dashboard database."
   />
   <link rel="canonical" href={`${page.url.origin}${page.url.pathname}`} />
 </svelte:head>
@@ -40,8 +35,8 @@
     <p class="eyebrow text-primary">THE ROSTER</p>
     <h1 class="mt-3 font-mojangles text-3xl text-foreground md:text-4xl">Players</h1>
     <p class="mt-3 text-sm leading-6 text-muted md:text-base">
-      Every profile below is read live from the Unstable SMP database — roles, tiers, recorded PvP and event scores,
-      win rates, K/D ratios and wiki-sourced biographies.
+      Every profile below is read live from the Unstable SMP database — roles, teams, creator links and wiki-sourced
+      biographies.
     </p>
   </header>
 
@@ -57,22 +52,6 @@
           aria-label="Search players"
         />
       </div>
-      {#if tiers.length > 0}
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by tier">
-          {#each tiers as tier (tier)}
-            <button
-              type="button"
-              aria-pressed={tierFilter === tier}
-              onclick={() => (tierFilter = tierFilter === tier ? null : tier)}
-              class="rounded-lg px-3 py-2 text-xs font-medium transition-all {tierFilter === tier
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-surface-2/60 text-muted hover:bg-surface-2 hover:text-foreground'}"
-            >
-              {tier}
-            </button>
-          {/each}
-        </div>
-      {/if}
     </div>
   </div>
 
@@ -92,8 +71,8 @@
 
       {#if filtered.length > 0}
         <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {#each filtered as player, index (player.id)}
-            <PlayerCard {player} rank={data.players.indexOf(player) + 1} />
+          {#each filtered as player (player.id)}
+            <PlayerCard {player} />
           {/each}
         </div>
       {:else}
@@ -105,6 +84,6 @@
   {/if}
 
   <p class="mt-12 text-center text-xs text-muted">
-    Data sourced from the Unstable SMP database, MCTiers, the Unstable Universe wiki and the community.
+    Data sourced from the Unstable SMP database, the Unstable Universe wiki and the community.
   </p>
 </div>

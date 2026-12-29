@@ -1,7 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { supabase } from '#lib/supabase.js';
 import { buildEvents, groupEvents } from '#lib/events.js';
-import { sortPlayers } from '#lib/stats.js';
 import type { FanArtWithVotes, PollWithOptions } from '#lib/types.js';
 
 function message(error: { message?: string } | null | undefined): string | null {
@@ -23,7 +22,7 @@ export const load: PageServerLoad = async ({ parent }) => {
       supabase.from('changelog_entries').select('*').order('published_at', { ascending: false }).limit(10),
       supabase.from('lore_events').select('*').order('event_date', { ascending: false }).order('id').limit(100),
       supabase.from('wiki_articles').select('*').order('last_updated', { ascending: false }).order('id').limit(100),
-      supabase.from('players').select('*').order('pvp_score', { ascending: false }).limit(100),
+      supabase.from('players').select('*').order('display_name', { ascending: true }).limit(100),
       supabase.from('polls').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(3),
       supabase.from('poll_options').select('*').order('sort_order', { ascending: true }).limit(200),
       supabase.from('fan_art').select('*').order('created_at', { ascending: false }).limit(100),
@@ -70,7 +69,7 @@ export const load: PageServerLoad = async ({ parent }) => {
     changelog: changelogRes.data ?? [],
     lore: loreRes.data ?? [],
     wiki: wikiRes.data ?? [],
-    players: sortPlayers(playersRes.data ?? []),
+    players: playersRes.data ?? [],
     polls,
     fanArt,
     events,

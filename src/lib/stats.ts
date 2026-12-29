@@ -1,38 +1,3 @@
-import type { EnrichedPlayer, PlayerRow } from './types';
-
-// Same weighting the original dashboard's mock leaderboard defined.
-export function overallRank(player: Pick<PlayerRow, 'pvp_score' | 'event_score' | 'lore_points'>): number {
-  return Math.round((player.pvp_score ?? 0) * 0.5 + (player.event_score ?? 0) * 0.3 + (player.lore_points ?? 0) * 0.2);
-}
-
-export function winRate(player: Pick<PlayerRow, 'wins' | 'losses'>): number {
-  const wins = player.wins ?? 0;
-  const losses = player.losses ?? 0;
-  const total = wins + losses;
-  return total > 0 ? Math.round((wins / total) * 100) : 0;
-}
-
-export function kdRatio(player: Pick<PlayerRow, 'kills' | 'deaths'>): string {
-  const kills = player.kills ?? 0;
-  const deaths = player.deaths ?? 0;
-  return deaths > 0 ? (kills / deaths).toFixed(2) : String(kills);
-}
-
-export function enrichPlayer(player: PlayerRow): EnrichedPlayer {
-  return {
-    ...player,
-    overall: overallRank(player),
-    winRate: winRate(player),
-    kd: kdRatio(player)
-  };
-}
-
-export function sortPlayers(players: PlayerRow[]): EnrichedPlayer[] {
-  return players
-    .map(enrichPlayer)
-    .sort((a, b) => b.overall - a.overall || b.pvp_score! - a.pvp_score! || a.display_name.localeCompare(b.display_name));
-}
-
 export interface SeriesPoint {
   label: string;
   fullLabel: string;

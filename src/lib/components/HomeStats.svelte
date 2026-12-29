@@ -21,7 +21,7 @@
       href: href('players'),
       icon: Gamepad2,
       title: 'PLAYER PROFILES',
-      copy: 'Meet the roster, their roles, tiers, and recorded stats straight from the database.',
+      copy: 'Meet the roster, their roles, teams and wiki-sourced stories straight from the database.',
       color: 'text-primary',
       bg: 'bg-primary/15'
     },

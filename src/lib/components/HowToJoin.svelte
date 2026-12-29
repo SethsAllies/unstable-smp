@@ -28,7 +28,7 @@
       icon: 'shield',
       title: 'Prove your skills',
       description:
-        'Demonstrate your Minecraft skills, creativity, or content creation abilities. Top MCTiers players and established creators have the best chances.',
+        'Demonstrate your Minecraft skills, creativity, or content creation abilities. Established creators and highly skilled players have the best chances.',
       tone: 'bg-accent/15 text-accent'
     }
   ] as const;

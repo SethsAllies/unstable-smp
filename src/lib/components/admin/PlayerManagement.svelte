@@ -13,14 +13,6 @@
     username: string;
     role: string;
     team: string;
-    tier: string;
-    kills: number;
-    deaths: number;
-    wins: number;
-    losses: number;
-    pvp_score: number;
-    event_score: number;
-    lore_points: number;
     is_creator: boolean;
     is_online: boolean;
     profile_image: string;
@@ -37,14 +29,6 @@
     username: '',
     role: 'Player',
     team: '',
-    tier: 'Bronze',
-    kills: 0,
-    deaths: 0,
-    wins: 0,
-    losses: 0,
-    pvp_score: 0,
-    event_score: 0,
-    lore_points: 0,
     is_creator: false,
     is_online: false,
     profile_image: '',
@@ -86,14 +70,6 @@
       username: player.username,
       role: player.role || 'Player',
       team: player.team || '',
-      tier: player.tier || 'Bronze',
-      kills: player.kills ?? 0,
-      deaths: player.deaths ?? 0,
-      wins: player.wins ?? 0,
-      losses: player.losses ?? 0,
-      pvp_score: player.pvp_score ?? 0,
-      event_score: player.event_score ?? 0,
-      lore_points: player.lore_points ?? 0,
       is_creator: player.is_creator ?? false,
       is_online: player.is_online ?? false,
       profile_image: player.profile_image || '',
@@ -118,14 +94,6 @@
       username: form.username.trim(),
       role: form.role || null,
       team: form.team || null,
-      tier: form.tier || null,
-      kills: form.kills,
-      deaths: form.deaths,
-      wins: form.wins,
-      losses: form.losses,
-      pvp_score: form.pvp_score,
-      event_score: form.event_score,
-      lore_points: form.lore_points,
       is_creator: form.is_creator,
       is_online: form.is_online,
       profile_image: form.profile_image || null,
@@ -184,8 +152,6 @@
             <th class="px-4 py-3 font-medium">Player</th>
             <th class="px-4 py-3 font-medium">Role</th>
             <th class="px-4 py-3 font-medium">Team</th>
-            <th class="px-4 py-3 font-medium">Tier</th>
-            <th class="px-4 py-3 font-medium">K/D</th>
             <th class="px-4 py-3 font-medium">Creator</th>
             <th class="w-24 px-4 py-3 font-medium">Actions</th>
           </tr>
@@ -206,10 +172,6 @@
               </td>
               <td class="px-4 py-3 text-muted">{player.role}</td>
               <td class="px-4 py-3 text-muted">{player.team || '—'}</td>
-              <td class="px-4 py-3">
-                <span class="rounded-full bg-tier-diamond/15 px-2 py-0.5 text-xs font-bold text-tier-diamond">{player.tier}</span>
-              </td>
-              <td class="px-4 py-3 text-muted">{player.kills ?? 0}/{player.deaths ?? 0}</td>
               <td class="px-4 py-3 text-muted">{player.is_creator ? 'Yes' : '—'}</td>
               <td class="px-4 py-3">
                 <div class="flex gap-1">
@@ -234,7 +196,7 @@
             </tr>
           {/each}
           {#if players.length === 0}
-            <tr><td colspan="7" class="px-4 py-10 text-center text-muted">No players yet</td></tr>
+            <tr><td colspan="5" class="px-4 py-10 text-center text-muted">No players yet</td></tr>
           {/if}
         </tbody>
       </table>
@@ -258,7 +220,7 @@
       <label for="pl-display-name" class="mb-1.5 block text-xs font-medium text-muted">Display name</label>
       <input id="pl-display-name" class="field" bind:value={form.display_name} />
     </div>
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label for="pl-role" class="mb-1.5 block text-xs font-medium text-muted">Role</label>
         <input id="pl-role" class="field" bind:value={form.role} />
@@ -267,29 +229,6 @@
         <label for="pl-team" class="mb-1.5 block text-xs font-medium text-muted">Team</label>
         <input id="pl-team" class="field" bind:value={form.team} />
       </div>
-      <div>
-        <label for="pl-tier" class="mb-1.5 block text-xs font-medium text-muted">Tier</label>
-        <select id="pl-tier" class="field" bind:value={form.tier}>
-          <option value="Bronze">Bronze</option>
-          <option value="Silver">Silver</option>
-          <option value="Gold">Gold</option>
-          <option value="Diamond">Diamond</option>
-        </select>
-      </div>
-    </div>
-    <div class="grid gap-4 sm:grid-cols-3">
-      {#each [['Kills', 'kills'], ['Deaths', 'deaths'], ['PvP score', 'pvp_score'], ['Wins', 'wins'], ['Losses', 'losses'], ['Event score', 'event_score'], ['Lore points', 'lore_points']] as const as [label, key], index (key)}
-        <div class={index === 6 ? 'sm:col-span-1' : ''}>
-          <label for={`pl-${key}`} class="mb-1.5 block text-xs font-medium text-muted">{label}</label>
-          <input
-            id={`pl-${key}`}
-            type="number"
-            class="field"
-            value={form[key]}
-            oninput={(event) => (form[key] = Number.parseInt(event.currentTarget.value, 10) || 0)}
-          />
-        </div>
-      {/each}
     </div>
     <div>
       <label for="pl-bio" class="mb-1.5 block text-xs font-medium text-muted">Bio</label>
