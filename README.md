@@ -1,40 +1,71 @@
-# Unstable SMP Dashboard
+# Unstable SMP — 1-Year Anniversary Edition
 
-The ultimate fan dashboard for the Unstable SMP Minecraft server — featuring live YouTube stats, community polls, event countdowns, news, and more.
+The official Unstable SMP fan dashboard, rebuilt on **SvelteKit 3 + Svelte 5 + Tailwind CSS 4**.
+It serves the whole domain at the root (`/`).
 
-## Features
+## Repository layout
 
-- **Animated Hero Banner** — Rotating highlights showcasing current events, featured players, and SMP updates
-- **Community Polls** — Fans can create accounts, log in, and vote on predictions, favorite players, and event outcomes
-- **Event Countdowns** — Live countdown timers for all upcoming SMP events
-- **News & Blog** — Admin-managed announcements, event recaps, and community updates
-- **Live YouTube Stats** — Real-time subscriber counts, view counts, and latest videos from official creators
-- **Live Streams** — Auto-detection of live streams from SMP creators
-- **Player Leaderboard** — PvP scores, event scores, lore points, and overall rankings
-- **Team Stats** — Faction breakdowns and team performance
-- **Embedded Wiki** — Browse Fandom wiki articles directly from the dashboard
-- **Global Search** — Search players, events, and wiki articles from any page (⌘K / Ctrl+K)
-- **What's New** — Dynamic changelog section managed via the admin panel
-- **Discord Integration** — Community banner with direct join link
-- **Push Notifications** — Browser notifications for new videos and live streams
-- **Admin Panel** — Full CRUD management for changelog, wiki, polls, and news articles
-- **Dark/Light Theme** — Toggle between dark gaming aesthetic and light mode
-- **Authentication** — User accounts for poll voting, admin roles for content management
+| Path      | What it is                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `src/`    | SvelteKit anniversary edition — the live site (`/`, `/players`, `/creators`, …)              |
+| `static/` | Static assets (favicon, manifest, robots.txt, images) served from the root                   |
+| `legacy/` | Archived original React + Vite dashboard, kept only for reference — no longer built or served |
 
-## Tech Stack
+## Routes
 
-- React + TypeScript + Vite
-- Tailwind CSS + shadcn/ui
-- Lovable Cloud (database, auth, edge functions)
-- YouTube Data API v3
+| URL                                   | Page                                        |
+| ------------------------------------- | ------------------------------------------- |
+| `/`                                   | Home (anniversary hero, wiki, news, polls…) |
+| `/players`                            | Player roster                               |
+| `/creators`                           | Creator directory                           |
+| `/creator/[username]`                 | Creator profile                             |
+| `/creator/[username]/[social]`        | 302 redirect to the creator's social link   |
+| `/events`                             | Events and countdowns                       |
+| `/login`                              | Sign in / sign up                           |
+| `/reset-password`                     | Password reset                              |
+| `/admin`                              | Admin panel (admin role required)           |
+| `/sitemap.xml`                        | Generated sitemap                           |
 
-## Getting Started
+Links that still point at the old preview path (`/test`, `/test/players`, …) are
+permanently redirected (308) to the matching root path by `src/hooks.server.ts`.
+
+## Feature overview
+
+- Rebuilt dark/light design system ("glitch anniversary": ink-black surfaces, acid-lime
+  primary, pixel display type, CRT scanline hero)
+- Players directory and profile pages; creators directory with live YouTube stats and
+  creator profiles with social link redirects (`/creator/<username>/youtube|twitch|…`)
+- Events page with countdowns and past-event archive
+- Wiki explorer with search, categories, embedded articles and admin refresh
+- Community polls with authenticated voting
+- News, changelog, lore timeline, fan-art gallery, live streams, Discord banner
+- Email/password authentication (Supabase) with password reset
+- Admin panel: editable website content (key/value), AI wiki refresh trigger, changelog,
+  wiki articles, polls, news and players CRUD
+
+## Development
 
 ```sh
 npm install
-npm run dev
+npm run dev      # SvelteKit dev server on http://localhost:8080/
+npm run check    # svelte-check (types + Svelte diagnostics)
+npm run build    # production build (adapter-vercel -> .vercel/output)
 ```
 
-## Project URL
+Environment variables live in `.env` (publishable Supabase URL/anon key) and are supplied
+by the Vercel project in production. The publishable Supabase key is intentionally public;
+never add a service-role key to client code.
 
-https://lovable.dev/projects/d754d243-0aa5-4fd9-97b8-5e7d338d9636
+## Data model compatibility
+
+The site reads and writes the same Supabase tables the original dashboard used
+(`players`, `events`, `news_articles`, `polls`, `poll_options`, `poll_votes`,
+`changelog_entries`, `wiki_articles`, `lore_timeline`, `fan_art`, `site_content`,
+`user_roles`). Admin writes are protected by the existing row-level security policies
+and the `has_role(auth.uid(), 'admin')` check. See `docs/MIGRATION.md` for details.
+
+## Accounts
+
+- Sign in / sign up: `/login` (email + password)
+- Reset password: `/reset-password`
+- Admin access is granted through the `user_roles` table (`role = 'admin'`).
