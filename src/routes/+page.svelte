@@ -101,7 +101,7 @@
       id="universe"
       eyebrow="EXPLORE THE UNIVERSE"
       title="Lore worth getting lost in."
-      description="Trace the latest timeline entries, compare real player statistics, and search the community-maintained Unstable Wiki."
+      description="Trace the latest timeline entries, follow how the archive has grown, and search the community-maintained Unstable Wiki."
     >
       <div class="grid gap-8 xl:grid-cols-2">
         <Reveal>

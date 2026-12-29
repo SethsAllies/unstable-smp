@@ -166,7 +166,7 @@ Deno.serve(async req => {
           saved++; counts.siteContentUpdated = 1;
 
           const primary = currentSlides[0];
-          const primaryPayload = {title: "UNSTABLE SMP", subtitle: homepage.seasonSubtitle, description: homepage.seasonDescription, source_url: primarySource.url, source_revision: primarySource.timestamp, is_active: true, sort_order: 0, updated_at: new Date().toISOString()};
+          const primaryPayload = {title: "UNSTABLE SMP", subtitle: homepage.seasonSubtitle, description: homepage.seasonDescription, source_url: primarySource.url, source_revision: primarySource.timestamp, is_active: true, sort_order: 0, updated_at: new Date().toISOString(), ...(primarySource.thumbnail ? {image_url: primarySource.thumbnail} : {})};
           const primaryResult = primary
             ? await admin.from("hero_slides").update(primaryPayload).eq("id", primary.id)
             : await admin.from("hero_slides").insert({...primaryPayload, image_url: "https://img.youtube.com/vi/ji_ljyIrGxg/maxresdefault.jpg", accent: "primary"});
@@ -177,7 +177,7 @@ Deno.serve(async req => {
             const source = sources.find(item => item.title === slide.sourceTitle)!;
             if (source.url === sources[0].url) continue;
             const existing = currentSlides.find(item => item.id !== primary?.id && (item.source_url === source.url || item.title === slide.title));
-            const payload = {title: slide.title, subtitle: slide.subtitle, description: slide.description, source_url: source.url, source_revision: source.timestamp, is_active: true, sort_order: index + 1, updated_at: new Date().toISOString()};
+            const payload = {title: slide.title, subtitle: slide.subtitle, description: slide.description, source_url: source.url, source_revision: source.timestamp, is_active: true, sort_order: index + 1, updated_at: new Date().toISOString(), ...(source.thumbnail ? {image_url: source.thumbnail} : {})};
             const result = existing
               ? await admin.from("hero_slides").update(payload).eq("id", existing.id)
               : await admin.from("hero_slides").insert({...payload, image_url: source.thumbnail || "https://img.youtube.com/vi/ji_ljyIrGxg/maxresdefault.jpg", accent: "secondary"});

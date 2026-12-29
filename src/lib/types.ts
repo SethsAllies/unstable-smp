@@ -29,9 +29,3 @@ export interface PollWithOptions extends PollRow {
 export interface FanArtWithVotes extends FanArtRow {
   vote_count: number;
 }
-
-export interface EnrichedPlayer extends PlayerRow {
-  overall: number;
-  winRate: number;
-  kd: string;
-}

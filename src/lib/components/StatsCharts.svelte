@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { BarChart3, TrendingUp } from 'lucide-svelte';
-  import BarChart from './charts/BarChart.svelte';
+  import { TrendingUp } from 'lucide-svelte';
   import LineChart from './charts/LineChart.svelte';
   import { cumulativeMonthlySeries } from '#lib/stats.js';
-  import type { ChangelogRow, EnrichedPlayer, LoreEventRow, NewsArticleRow, WikiArticleRow } from '#lib/types.js';
+  import type { ChangelogRow, LoreEventRow, NewsArticleRow, PlayerRow, WikiArticleRow } from '#lib/types.js';
 
   let {
     players,
@@ -12,40 +11,19 @@
     lore,
     changelog
   }: {
-    players: EnrichedPlayer[];
+    players: Pick<PlayerRow, 'created_at'>[];
     wiki: Pick<WikiArticleRow, 'last_updated' | 'category'>[];
     news: Pick<NewsArticleRow, 'published_at'>[];
     lore: Pick<LoreEventRow, 'event_date'>[];
     changelog: Pick<ChangelogRow, 'published_at'>[];
   } = $props();
 
-  let tab = $state<'players' | 'roster' | 'archive'>('players');
+  let tab = $state<'roster' | 'archive'>('roster');
 
   const tabs = [
-    { key: 'players', label: 'Player stats' },
     { key: 'roster', label: 'Player count history' },
     { key: 'archive', label: 'Archive growth' }
   ] as const;
-
-  const legend = [
-    { name: 'PvP score', color: 'var(--primary)' },
-    { name: 'Event score', color: 'var(--accent)' },
-    { name: 'Lore points', color: 'var(--tier-diamond)' }
-  ];
-
-  const playerRows = $derived(
-    [...players]
-      .sort((a, b) => b.overall - a.overall)
-      .slice(0, 6)
-      .map((player) => ({
-        label: player.display_name,
-        segments: [
-          { name: 'PvP score', value: player.pvp_score ?? 0 },
-          { name: 'Event score', value: player.event_score ?? 0 },
-          { name: 'Lore points', value: player.lore_points ?? 0 }
-        ]
-      }))
-  );
 
   // Real timestamps only: cumulative roster profiles recorded per month.
   const rosterSeries = $derived(cumulativeMonthlySeries(players.map((player) => player.created_at), 13));
@@ -77,13 +55,13 @@
       <TrendingUp class="h-4 w-4 text-primary" />
     </span>
     <div>
-      <h3 id="stats-charts-title" class="font-mojangles text-xl text-foreground">STATS &amp; TRENDS</h3>
+      <h3 id="stats-charts-title" class="font-mojangles text-xl text-foreground">ARCHIVE &amp; GROWTH</h3>
       <p class="mt-1 text-xs text-muted">Charts are computed from records stored in the database — no estimates.</p>
     </div>
   </div>
 
   <div class="card-surface overflow-hidden">
-    <div class="flex flex-wrap border-b border-border/70" role="tablist" aria-label="Statistics views">
+    <div class="flex flex-wrap border-b border-border/70" role="tablist" aria-label="Growth views">
       {#each tabs as item (item.key)}
         <button
           type="button"
@@ -100,9 +78,7 @@
     </div>
 
     <div class="p-4 md:p-6">
-      {#if tab === 'players'}
-        <BarChart rows={playerRows} {legend} emptyLabel="No player records were returned." />
-      {:else if tab === 'roster'}
+      {#if tab === 'roster'}
         <LineChart points={rosterSeries} valueLabel="players tracked" />
         <p class="mt-3 text-xs leading-5 text-muted">
           Cumulative roster profiles by the month they were recorded in the database (players.created_at). No
