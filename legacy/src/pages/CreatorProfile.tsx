@@ -1,12 +1,20 @@
-import { useParams, Navigate } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { LiveCreatorCard } from "@/components/LiveCreatorCard";
-import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 import { useMemo } from "react";
-import { Youtube, Twitter, Instagram, ExternalLink } from "lucide-react";
-import { backgroundImages } from "@/data/mockData";
+import { Link, Navigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Instagram,
+  Link2,
+  MessageCircle,
+  Twitter,
+  Youtube,
+  type LucideIcon,
+} from "lucide-react";
+import { PageChapter, PageIntro, SiteShell } from "@/components/SiteShell";
+import { LiveCreatorCard } from "@/components/LiveCreatorCard";
+import { Reveal } from "@/components/Reveal";
+import { useYouTubeStats, CREATOR_CHANNEL_IDS, findChannelByName } from "@/hooks/useYouTubeStats";
 
-// All creators data
 const allCreators = [
   {
     name: "SpokeIsHere",
@@ -59,20 +67,25 @@ const allCreators = [
   },
 ];
 
+interface SocialLink {
+  name: string;
+  copy: string;
+  url: string;
+  icon: LucideIcon;
+  color: string;
+  box: string;
+}
+
 export default function CreatorProfile() {
   const { username } = useParams<{ username: string }>();
-  
+
   const creator = allCreators.find(
     (c) => c.username.toLowerCase() === username?.toLowerCase()
   );
 
-  const channelIds = useMemo(() => 
-    Object.values(CREATOR_CHANNEL_IDS), 
-    []
-  );
+  const channelIds = useMemo(() => Object.values(CREATOR_CHANNEL_IDS), []);
   const { channels, loading } = useYouTubeStats(channelIds);
-  
-  // Find channel data using improved matching
+
   const channelData = useMemo(() => {
     if (!creator) return undefined;
     return findChannelByName(channels, creator.name);
@@ -82,95 +95,92 @@ export default function CreatorProfile() {
     return <Navigate to="/players" replace />;
   }
 
+  const socialLinks: SocialLink[] = [];
+  if (creator.youtube) {
+    socialLinks.push({ name: "YouTube", copy: "Uploads, episodes, and live streams", url: creator.youtube, icon: Youtube, color: "text-destructive", box: "bg-destructive/15" });
+  }
+  if (creator.twitter) {
+    socialLinks.push({ name: "Twitter / X", copy: "Updates and announcements", url: creator.twitter, icon: Twitter, color: "text-neon-blue", box: "bg-neon-blue/15" });
+  }
+  if (creator.instagram) {
+    socialLinks.push({ name: "Instagram", copy: "Behind-the-scenes posts", url: creator.instagram, icon: Instagram, color: "text-neon-pink", box: "bg-neon-pink/15" });
+  }
+  if (creator.discord) {
+    socialLinks.push({ name: "Discord", copy: "Join the community server", url: creator.discord, icon: MessageCircle, color: "text-primary", box: "bg-primary/15" });
+  }
+  if (creator.extraLinks) {
+    for (const link of creator.extraLinks) {
+      socialLinks.push({ name: link.name, copy: "More from this creator", url: link.url, icon: Link2, color: "text-secondary", box: "bg-secondary/15" });
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Background */}
-      <div 
-        className="fixed inset-0 bg-cover bg-center opacity-10 pointer-events-none"
-        style={{ backgroundImage: `url(${backgroundImages[0]})` }}
+    <SiteShell>
+      <PageIntro
+        eyebrow={creator.role.toUpperCase()}
+        title={creator.name}
+        description={`@${creator.username} is one of the voices behind Unstable SMP. Here is their live channel activity and everywhere else to find them.`}
+        actions={
+          <Link
+            to="/creators"
+            className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/60 px-4 py-2.5 text-xs text-muted-foreground transition-all hover:border-primary/40 hover:text-primary"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            ALL CREATORS
+          </Link>
+        }
       />
-      <div className="fixed inset-0 bg-background/80 pointer-events-none" />
-      <div className="fixed inset-0 bg-grid opacity-20 pointer-events-none" />
 
-      <div className="container mx-auto px-4 py-6 relative z-10">
-        <Header />
+      <PageChapter
+        id="channel-stats"
+        number="01"
+        eyebrow="LIVE CHANNEL STATS"
+        title="Channel at a glance."
+        description="Subscriber counts and total views are pulled directly from YouTube and refresh with the official creator lineup."
+      >
+        <Reveal>
+          <div className="max-w-sm">
+            <LiveCreatorCard
+              {...creator}
+              channelData={channelData}
+              loading={loading}
+            />
+          </div>
+        </Reveal>
+      </PageChapter>
 
-        <div className="max-w-2xl mx-auto mt-8">
-          <LiveCreatorCard
-            {...creator}
-            channelData={channelData}
-            loading={loading}
-          />
-
-          {/* Social Links */}
-          <div className="mt-8 glass-card p-6">
-            <h2 className="text-lg font-bold text-foreground mb-4">Social Links</h2>
-            <div className="grid gap-3">
-              {creator.youtube && (
+      {socialLinks.length > 0 && (
+        <PageChapter
+          id="social-links"
+          number="02"
+          eyebrow="SOCIAL CHANNELS"
+          title="Find them elsewhere."
+          description="Every official channel and link for this creator, in one place."
+        >
+          <Reveal>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {socialLinks.map((link) => (
                 <a
-                  href={creator.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-destructive/10 hover:bg-destructive/20 rounded-lg transition-colors"
-                >
-                  <Youtube className="w-5 h-5 text-destructive" />
-                  <span className="text-foreground">YouTube</span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground ml-auto" />
-                </a>
-              )}
-              {creator.twitter && (
-                <a
-                  href={creator.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-neon-blue/10 hover:bg-neon-blue/20 rounded-lg transition-colors"
-                >
-                  <Twitter className="w-5 h-5 text-neon-blue" />
-                  <span className="text-foreground">Twitter/X</span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground ml-auto" />
-                </a>
-              )}
-              {creator.instagram && (
-                <a
-                  href={creator.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-neon-pink/10 hover:bg-neon-pink/20 rounded-lg transition-colors"
-                >
-                  <Instagram className="w-5 h-5 text-neon-pink" />
-                  <span className="text-foreground">Instagram</span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground ml-auto" />
-                </a>
-              )}
-              {creator.discord && (
-                <a
-                  href={creator.discord}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
-                >
-                  <span className="text-lg">💬</span>
-                  <span className="text-foreground">Discord</span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground ml-auto" />
-                </a>
-              )}
-              {creator.extraLinks?.map((link) => (
-                <a
-                  key={link.name}
+                  key={`${link.name}-${link.url}`}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3 bg-secondary/10 hover:bg-secondary/20 rounded-lg transition-colors"
+                  className="glass-card-hover group p-6 md:p-7"
                 >
-                  <span className="text-lg">🔗</span>
-                  <span className="text-foreground">{link.name}</span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground ml-auto" />
+                  <div className={`mb-6 flex h-12 w-12 items-center justify-center rounded-2xl ${link.box} transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
+                    <link.icon className={`h-6 w-6 ${link.color}`} aria-hidden="true" />
+                  </div>
+                  <h3 className="font-mojangles text-lg text-foreground">{link.name}</h3>
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">{link.copy}</p>
+                  <span className={`mt-6 inline-flex items-center gap-2 text-xs ${link.color}`}>
+                    OPEN <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
                 </a>
               ))}
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          </Reveal>
+        </PageChapter>
+      )}
+    </SiteShell>
   );
 }

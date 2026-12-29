@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import { PlayerManagement } from "@/components/admin/PlayerManagement";
 import { Link } from "react-router-dom";
+import { SiteShell } from "@/components/SiteShell";
 
 interface ChangelogEntry {
   id: string;
@@ -210,33 +211,50 @@ export default function Admin() {
   const openEditNews = (a: NewsArticle) => { setEditingNews(a); setNewsForm({ title: a.title, content: a.content, summary: a.summary || "", category: a.category, thumbnail_url: a.thumbnail_url || "", is_published: a.is_published }); setNewsDialog(true); };
 
 
-  if (authLoading) return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (authLoading) {
+    return (
+      <SiteShell mainClassName="space-y-0">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </SiteShell>
+    );
+  }
 
-  if (!isAdmin) return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="glass-card p-8 text-center max-w-md">
-        <h1 className="text-xl font-bold text-foreground mb-2">Access Denied</h1>
-        <p className="text-muted-foreground mb-4">You don't have admin privileges.</p>
-        <Link to="/"><Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard</Button></Link>
-      </div>
-    </div>
-  );
+  if (!isAdmin) {
+    return (
+      <SiteShell mainClassName="space-y-0">
+        <section aria-labelledby="page-title" className="flex min-h-[60vh] items-center justify-center py-6 md:py-12">
+          <div className="glass-card max-w-md p-8 text-center">
+            <p className="font-mojangles text-xs tracking-[0.18em] text-primary">RESTRICTED</p>
+            <h1 id="page-title" className="mt-3 font-mojangles text-3xl leading-tight text-foreground">Access Denied</h1>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">You don&apos;t have admin privileges.</p>
+            <Link to="/" className="mt-6 inline-flex">
+              <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard</Button>
+            </Link>
+          </div>
+        </section>
+      </SiteShell>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
-            <Link to="/"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4 mr-2" /> Dashboard</Button></Link>
-            <h1 className="text-2xl font-bold text-foreground">Admin Panel</h1>
+    <SiteShell mainClassName="space-y-12">
+      <section aria-labelledby="page-title" className="pt-2">
+        <div className="hero-enter flex flex-col gap-6 border-t border-border/70 pt-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-mojangles text-xs tracking-[0.18em] text-primary">CONTROL ROOM</p>
+            <h1 id="page-title" className="mt-3 font-mojangles text-4xl leading-tight text-foreground md:text-5xl">Admin Panel</h1>
+            <p className="mt-3 text-sm text-muted-foreground">Signed in as {user?.email}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">{user?.email}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/"><Button variant="outline" size="sm"><ArrowLeft className="w-4 h-4 mr-2" /> Dashboard</Button></Link>
             <Button variant="outline" size="sm" onClick={signOut}><LogOut className="w-4 h-4 mr-2" /> Sign Out</Button>
           </div>
         </div>
+      </section>
 
-        <Tabs defaultValue="website">
+      <Tabs defaultValue="website">
           <TabsList className="mb-6 flex-wrap h-auto">
             <TabsTrigger value="website" className="gap-2"><LayoutTemplate className="w-4 h-4" /> Website & AI</TabsTrigger>
             <TabsTrigger value="changelog" className="gap-2"><Newspaper className="w-4 h-4" /> Changelog</TabsTrigger>
@@ -425,7 +443,6 @@ export default function Admin() {
             <PlayerManagement />
           </TabsContent>
         </Tabs>
-      </div>
-    </div>
+    </SiteShell>
   );
 }

@@ -11,13 +11,12 @@ import {
   Play,
   Radio,
   RefreshCw,
-  Sparkles,
   Trophy,
   Users,
   Wrench,
   Zap,
 } from "lucide-react";
-import { Header } from "@/components/Header";
+import { SiteShell } from "@/components/SiteShell";
 import { HeroBanner } from "@/components/HeroBanner";
 import { Reveal } from "@/components/Reveal";
 import { LiveCreatorCard } from "@/components/LiveCreatorCard";
@@ -138,30 +137,16 @@ const Index = () => {
   ];
 
   return (
-    <div className="home-page relative min-h-screen overflow-hidden bg-background">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
-        <div className="absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -left-56 top-[45%] h-[30rem] w-[30rem] rounded-full bg-secondary/10 blur-3xl" />
-        <div className="absolute bottom-0 right-[15%] h-72 w-72 rounded-full bg-accent/5 blur-3xl" />
-      </div>
-
-      <a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-transform focus:translate-y-0">
-        Skip to content
-      </a>
-
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-        <Header
-          notifications={notifications}
-          unreadCount={unreadCount}
-          onMarkAsRead={markAsRead}
-          onMarkAllAsRead={markAllAsRead}
-          onClearNotifications={clearNotifications}
-          showHero={false}
-          showStatusBar={false}
-        />
-        <PushNotificationBanner />
-
-        <main id="main-content" className="space-y-24 md:space-y-32">
+    <SiteShell
+      headerProps={{
+        notifications,
+        unreadCount,
+        onMarkAsRead: markAsRead,
+        onMarkAllAsRead: markAllAsRead,
+        onClearNotifications: clearNotifications,
+      }}
+      afterHeader={<PushNotificationBanner />}
+    >
           <HeroBanner />
 
           <Reveal>
@@ -328,31 +313,7 @@ const Index = () => {
             <Reveal className="home-section"><FanArtGallery /></Reveal>
             <Reveal className="home-section"><HowToJoin /></Reveal>
           </HomeChapter>
-        </main>
-
-        <Reveal>
-          <footer className="mt-24 border-t border-border/70 py-10 md:mt-32">
-            <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              <div>
-                <Link to="/" className="font-mojangles text-2xl text-foreground">UNSTABLE <span className="text-primary">SMP</span></Link>
-                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">A community dashboard for the stories, creators, players, and events of Unstable SMP.</p>
-              </div>
-              <div className="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted-foreground">
-                <Link to="/players" className="transition-colors hover:text-primary">Players</Link>
-                <Link to="/creators" className="transition-colors hover:text-primary">Creators</Link>
-                <Link to="/events" className="transition-colors hover:text-primary">Events</Link>
-                <a href="#wiki" className="transition-colors hover:text-primary">Wiki</a>
-                <a href="https://discord.gg/unstableevents" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">Discord</a>
-              </div>
-            </div>
-            <div className="mt-8 flex flex-col gap-2 border-t border-border/50 pt-5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-              <span>UNSTABLE SMP DASHBOARD</span>
-              <span className="inline-flex items-center gap-2"><Sparkles className="h-3 w-3 text-primary" /> Data sourced from YouTube, Fandom, and the community.</span>
-            </div>
-          </footer>
-        </Reveal>
-      </div>
-    </div>
+    </SiteShell>
   );
 };
 
