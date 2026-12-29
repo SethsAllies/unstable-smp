@@ -8,8 +8,7 @@ const assetAny = asset as unknown as AssetResolver;
 
 /**
  * Base-path aware link helper. Every internal link in the app goes through
- * this so the anniversary edition works under /test and at the root without
- * edits. `path` is a pathname without a leading slash (e.g. "players").
+ * this. `path` is a pathname without a leading slash (e.g. "players").
  */
 export function href(path = ''): string {
   const clean = String(path).replace(/^\/+/, '');

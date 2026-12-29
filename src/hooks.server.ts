@@ -1,3 +1,4 @@
+import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -9,6 +10,15 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const { pathname, search } = event.url;
+
+  // The anniversary edition was previewed under /test before it took over the
+  // root domain. Keep shared links working by pointing them at the new paths.
+  if (pathname === '/test' || pathname.startsWith('/test/')) {
+    const rest = pathname.slice('/test'.length) || '/';
+    redirect(308, `${rest}${search}`);
+  }
+
   const response = await resolve(event);
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

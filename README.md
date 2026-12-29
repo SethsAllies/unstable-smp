@@ -1,40 +1,35 @@
 # Unstable SMP — 1-Year Anniversary Edition
 
-The SvelteKit rebuild of the Unstable SMP fan dashboard, plus the untouched legacy React
-dashboard that currently serves the public website.
+The official Unstable SMP fan dashboard, rebuilt on **SvelteKit 3 + Svelte 5 + Tailwind CSS 4**.
+It serves the whole domain at the root (`/`).
 
 ## Repository layout
 
 | Path      | What it is                                                                                  |
 | --------- | ------------------------------------------------------------------------------------------- |
-| `src/`    | SvelteKit 3 + Svelte 5 + Tailwind CSS 4 anniversary edition (this is the active codebase)   |
-| `legacy/` | Original React + Vite dashboard, preserved and still served at the root of the domain       |
-| `static/` | Static assets for the anniversary edition (served under `/test/...`)                         |
-| `scripts/build.mjs` | Production build that compiles both apps into a single Vercel Build Output          |
+| `src/`    | SvelteKit anniversary edition — the live site (`/`, `/players`, `/creators`, …)              |
+| `static/` | Static assets (favicon, manifest, robots.txt, images) served from the root                   |
+| `legacy/` | Archived original React + Vite dashboard, kept only for reference — no longer built or served |
 
-## How the domain is routed
+## Routes
 
-While the anniversary edition is under review it lives at **`/test`** on the existing domains;
-the root (`/`) keeps serving the legacy React dashboard untouched.
+| URL                                   | Page                                        |
+| ------------------------------------- | ------------------------------------------- |
+| `/`                                   | Home (anniversary hero, wiki, news, polls…) |
+| `/players`                            | Player roster                               |
+| `/creators`                           | Creator directory                           |
+| `/creator/[username]`                 | Creator profile                             |
+| `/creator/[username]/[social]`        | 302 redirect to the creator's social link   |
+| `/events`                             | Events and countdowns                       |
+| `/login`                              | Sign in / sign up                           |
+| `/reset-password`                     | Password reset                              |
+| `/admin`                              | Admin panel (admin role required)           |
+| `/sitemap.xml`                        | Generated sitemap                           |
 
-| URL                    | Served by                                   |
-| ---------------------- | ------------------------------------------- |
-| `/`, `/players`, …     | Legacy React dashboard (`legacy/`)          |
-| `/test/`               | Anniversary edition home                    |
-| `/test/players`        | Roster                                      |
-| `/test/creators`       | Creator directory                           |
-| `/test/creator/…`      | Creator profile and social redirects        |
-| `/test/events`         | Events and countdowns                       |
-| `/test/login`          | Sign in / sign up                           |
-| `/test/reset-password` | Password reset                              |
-| `/test/admin`          | Admin panel (website content, changelog, wiki, polls, news, players) |
+Links that still point at the old preview path (`/test`, `/test/players`, …) are
+permanently redirected (308) to the matching root path by `src/hooks.server.ts`.
 
-`vite.config.ts` sets the SvelteKit `paths.base` from `PUBLIC_BASE_PATH` (default `/test`).
-`scripts/build.mjs` builds both apps and merges them into one `.vercel/output`: the legacy
-build is copied to `_legacy/` and root routes are rewritten to it, while `/test/*` reaches
-the SvelteKit catch-all serverless function.
-
-## Feature overview (anniversary edition)
+## Feature overview
 
 - Rebuilt dark/light design system ("glitch anniversary": ink-black surfaces, acid-lime
   primary, pixel display type, CRT scanline hero)
@@ -52,31 +47,25 @@ the SvelteKit catch-all serverless function.
 
 ```sh
 npm install
-npm run dev          # SvelteKit dev server on http://localhost:8080/test/
-npm run check        # svelte-check (types + Svelte diagnostics)
-npm run build        # production build (SvelteKit + legacy merge into .vercel/output)
-npm run build:sveltekit  # SvelteKit production build only
+npm run dev      # SvelteKit dev server on http://localhost:8080/
+npm run check    # svelte-check (types + Svelte diagnostics)
+npm run build    # production build (adapter-vercel -> .vercel/output)
 ```
 
 Environment variables live in `.env` (publishable Supabase URL/anon key) and are supplied
-by the Vercel project in production (`.env.development.local` locally). The publishable
-Supabase key is intentionally public; never add a service-role key to client code.
+by the Vercel project in production. The publishable Supabase key is intentionally public;
+never add a service-role key to client code.
 
-## Legacy app
+## Data model compatibility
 
-`legacy/` is the original React + TypeScript + Vite + shadcn/ui dashboard, kept byte-for-byte
-so production behavior does not change. It still builds independently:
-
-```sh
-npm --prefix legacy ci
-npm --prefix legacy run build
-npm --prefix legacy run dev
-```
-
-Its routing, auth flows and Supabase usage are documented in `docs/MIGRATION.md`.
+The site reads and writes the same Supabase tables the original dashboard used
+(`players`, `events`, `news_articles`, `polls`, `poll_options`, `poll_votes`,
+`changelog_entries`, `wiki_articles`, `lore_timeline`, `fan_art`, `site_content`,
+`user_roles`). Admin writes are protected by the existing row-level security policies
+and the `has_role(auth.uid(), 'admin')` check. See `docs/MIGRATION.md` for details.
 
 ## Accounts
 
-- Sign in / sign up: `/test/login` (email + password)
-- Reset password: `/test/reset-password`
+- Sign in / sign up: `/login` (email + password)
+- Reset password: `/reset-password`
 - Admin access is granted through the `user_roles` table (`role = 'admin'`).

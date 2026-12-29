@@ -3,7 +3,7 @@
   import '@fontsource-variable/outfit';
   import { onMount } from 'svelte';
   import { onNavigate } from '$app/navigation';
-  import { navigating } from '$app/state';
+  import { navigating, page } from '$app/state';
   import AnniversaryAnnouncement from '#lib/components/AnniversaryAnnouncement.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import Header from '#lib/components/Header.svelte';
@@ -14,6 +14,8 @@
   import type { LayoutProps } from './$types';
 
   let { data, children }: LayoutProps = $props();
+
+  const canonicalUrl = $derived(`${page.url.origin}${page.url.pathname}`);
 
   onMount(() => {
     themeStore.start();
@@ -41,6 +43,7 @@
     content="Unstable SMP is a Minecraft Survival Multiplayer experience and content creator series. Explore creators, players, events, lore, live stats and the one-year anniversary archive."
   />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalUrl} />
   <meta property="og:site_name" content="Unstable SMP" />
   <meta property="og:title" content="Unstable SMP — 1-Year Anniversary Edition" />
   <meta
